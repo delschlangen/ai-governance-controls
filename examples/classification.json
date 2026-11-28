@@ -1,0 +1,474 @@
+{
+  "metadata": {
+    "tool": "ai-governance-controls",
+    "tool_version": "1.1.0",
+    "generated_at": "2026-11-28T00:00:00Z",
+    "catalog_version": "1.1.0",
+    "catalog_last_updated": "2026-11-28",
+    "eu_ai_act_baseline": "Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28",
+    "catalog_file": "controls/controls.yaml",
+    "catalog_sha256": "18d7a0776c33eeb97e4ea3aa227aaf1a74fa91c2f8033caaab86db7dc4bf1ffc",
+    "profile_file": "examples/profiles/cv-screening.json",
+    "profile_sha256": "bc4b32ab860197fa91daba95838ce2caccdbcce9b317c583702130caff020dda",
+    "system_name": "Talent Screen",
+    "system_description": "Ranks job applicants for recruiters by screening CVs against role requirements",
+    "disclaimer": "Self-assessment aid only. Results reflect what the supplied profile states; nothing is verified. Not legal advice, and not a conformity assessment under Regulation (EU) 2024/1689."
+  },
+  "classification": {
+    "tier": "high",
+    "basis": "declared",
+    "declared_tier": "high",
+    "screen_tier": "high",
+    "indicators": [
+      {
+        "category": "annex_iii",
+        "ref": "Annex III point 4",
+        "label": "Annex III point 4",
+        "title": "Employment, workers' management and access to self-employment",
+        "phrase": "job applicants",
+        "phrases": [
+          "job applicants",
+          "screening cvs"
+        ],
+        "field": "system_description",
+        "match": "any"
+      },
+      {
+        "category": "annex_iii",
+        "ref": "Annex III point 4",
+        "label": "Annex III point 4",
+        "title": "Employment, workers' management and access to self-employment",
+        "phrase": "hiring decisions",
+        "phrases": [
+          "hiring decisions"
+        ],
+        "field": "intended_purpose",
+        "match": "any"
+      }
+    ],
+    "reasons": [
+      "Declared in profile: risk_tier = high",
+      "Rationale: Annex III point 4(a): used for recruitment and selection of natural persons, in particular to filter applications and evaluate candidates.",
+      "Keyword screen: Annex III point 4 (Employment, workers' management and access to self-employment): matched 'job applicants' in system_description",
+      "Keyword screen: Annex III point 4 (Employment, workers' management and access to self-employment): matched 'hiring decisions' in intended_purpose"
+    ],
+    "obligations": [
+      {
+        "ref": "4",
+        "text": "AI literacy: take measures to support the AI literacy of staff and others who operate or use the system on your behalf",
+        "duty_holder": "provider and deployer",
+        "applies_from": "2025-02-02",
+        "note": null
+      },
+      {
+        "ref": "9",
+        "text": "Risk management system",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "10",
+        "text": "Data and data governance",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "11",
+        "text": "Technical documentation (content set out in Annex IV)",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "12",
+        "text": "Record-keeping: automatic logging of events",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "13",
+        "text": "Transparency and provision of information to deployers (instructions for use)",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "14",
+        "text": "Human oversight",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "15",
+        "text": "Accuracy, robustness and cybersecurity",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "17",
+        "text": "Quality management system",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "18",
+        "text": "Documentation keeping (10 years)",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "19",
+        "text": "Automatically generated logs kept for at least six months",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "43",
+        "text": "Conformity assessment",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "47",
+        "text": "EU declaration of conformity",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "48",
+        "text": "CE marking",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "49",
+        "text": "Registration in the EU database (Annex III systems, except point 2)",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "72",
+        "text": "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "73",
+        "text": "Reporting of serious incidents",
+        "duty_holder": "provider",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "26",
+        "text": "Obligations of deployers: use according to the instructions, assign competent human oversight, check input data, monitor operation, keep logs for at least six months, inform workers and affected people",
+        "duty_holder": "deployer",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "27",
+        "text": "Fundamental rights impact assessment (Annex III systems except point 2; deployers that are public bodies or private entities providing public services, and deployers of points 5(b) and 5(c) systems)",
+        "duty_holder": "deployer",
+        "applies_from": "2027-12-02",
+        "note": null
+      },
+      {
+        "ref": "86",
+        "text": "Right to explanation of individual decision-making (decisions based on Annex III systems, except point 2)",
+        "duty_holder": "deployer",
+        "applies_from": "2027-12-02",
+        "note": null
+      }
+    ],
+    "warnings": [],
+    "notes": [
+      "EU AI Act baseline: Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28."
+    ],
+    "article_evidence": [
+      {
+        "article": "9",
+        "title": "Risk management system",
+        "status": "not_covered",
+        "passed": 0,
+        "total": 0,
+        "summary": "not covered by this catalog",
+        "controls": []
+      },
+      {
+        "article": "10",
+        "title": "Data and data governance",
+        "status": "covered",
+        "passed": 2,
+        "total": 3,
+        "summary": "2 of 3 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-02",
+            "title": "Data inventory exists",
+            "passed": true,
+            "refs": [
+              "10"
+            ]
+          },
+          {
+            "id": "GOV-12",
+            "title": "Training data provenance",
+            "passed": true,
+            "refs": [
+              "10(2)(b)"
+            ]
+          },
+          {
+            "id": "GOV-13",
+            "title": "Bias and fairness testing",
+            "passed": false,
+            "refs": [
+              "10(2)(f)",
+              "10(2)(g)"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "11",
+        "title": "Technical documentation",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-11",
+            "title": "Model documentation",
+            "passed": true,
+            "refs": [
+              "11"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "12",
+        "title": "Record-keeping",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-03",
+            "title": "Logging enabled",
+            "passed": true,
+            "refs": [
+              "12"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "13",
+        "title": "Transparency and provision of information to deployers",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-11",
+            "title": "Model documentation",
+            "passed": true,
+            "refs": [
+              "13"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "14",
+        "title": "Human oversight",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-14",
+            "title": "Human oversight mechanism",
+            "passed": true,
+            "refs": [
+              "14"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "15",
+        "title": "Accuracy, robustness and cybersecurity",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-07",
+            "title": "Access control",
+            "passed": true,
+            "refs": [
+              "15(5)"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "17",
+        "title": "Quality management system",
+        "status": "covered",
+        "passed": 3,
+        "total": 3,
+        "summary": "3 of 3 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-01",
+            "title": "System owner assigned",
+            "passed": true,
+            "refs": [
+              "17(1)(m)"
+            ]
+          },
+          {
+            "id": "GOV-04",
+            "title": "Model change control",
+            "passed": true,
+            "refs": [
+              "17(1)(a)"
+            ]
+          },
+          {
+            "id": "GOV-08",
+            "title": "Data retention defined",
+            "passed": true,
+            "refs": [
+              "17(1)(f)"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "26",
+        "title": "Obligations of deployers of high-risk AI systems",
+        "status": "covered",
+        "passed": 5,
+        "total": 6,
+        "summary": "5 of 6 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-03",
+            "title": "Logging enabled",
+            "passed": true,
+            "refs": [
+              "26(6)"
+            ]
+          },
+          {
+            "id": "GOV-05",
+            "title": "Incident response playbook",
+            "passed": true,
+            "refs": [
+              "26(5)"
+            ]
+          },
+          {
+            "id": "GOV-09",
+            "title": "Monitoring & alerting",
+            "passed": true,
+            "refs": [
+              "26(5)"
+            ]
+          },
+          {
+            "id": "GOV-10",
+            "title": "User-facing transparency",
+            "passed": true,
+            "refs": [
+              "26(11)"
+            ]
+          },
+          {
+            "id": "GOV-14",
+            "title": "Human oversight mechanism",
+            "passed": true,
+            "refs": [
+              "26(2)"
+            ]
+          },
+          {
+            "id": "GOV-15",
+            "title": "Output monitoring",
+            "passed": false,
+            "refs": [
+              "26(5)"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "72",
+        "title": "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems",
+        "status": "covered",
+        "passed": 1,
+        "total": 2,
+        "summary": "1 of 2 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-09",
+            "title": "Monitoring & alerting",
+            "passed": true,
+            "refs": [
+              "72"
+            ]
+          },
+          {
+            "id": "GOV-15",
+            "title": "Output monitoring",
+            "passed": false,
+            "refs": [
+              "72"
+            ]
+          }
+        ]
+      },
+      {
+        "article": "73",
+        "title": "Reporting of serious incidents",
+        "status": "covered",
+        "passed": 1,
+        "total": 1,
+        "summary": "1 of 1 mapped controls have evidence",
+        "controls": [
+          {
+            "id": "GOV-05",
+            "title": "Incident response playbook",
+            "passed": true,
+            "refs": [
+              "73"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

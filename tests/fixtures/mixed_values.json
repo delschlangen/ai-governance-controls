@@ -1,0 +1,41 @@
+{
+  "system_name": "Mixed value probes",
+  "system_description": "Values that pass and fail under the strict evidence rules",
+  "owner": "x",
+  "data_inventory": [
+    0
+  ],
+  "logging": {
+    "conducted": true,
+    "documented": false
+  },
+  "change_control": {
+    "approver_role": "Change board"
+  },
+  "ir_playbook": 0,
+  "vendor_review": 3.5,
+  "access_control": true,
+  "retention": {
+    "documented": true,
+    "exists": false
+  },
+  "monitoring": {
+    "enabled": false,
+    "exists": true
+  },
+  "transparency": {
+    "user_informed_of_ai": true
+  },
+  "model_card": [],
+  "data_provenance": {
+    "documented": true
+  },
+  "fairness_eval": {
+    "conducted": true,
+    "documented": false
+  },
+  "human_oversight": false,
+  "output_monitoring": {
+    "sample_rate": 0
+  }
+}

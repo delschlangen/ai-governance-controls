@@ -1,0 +1,9 @@
+{
+  "system_name": "Career Buddy",
+  "system_description": "Recruiting chatbot that answers questions from candidates",
+  "owner": "Talent Acquisition",
+  "transparency": {
+    "exists": true,
+    "user_informed_of_ai": true
+  }
+}

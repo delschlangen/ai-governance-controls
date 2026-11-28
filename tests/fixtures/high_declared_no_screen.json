@@ -1,0 +1,101 @@
+{
+  "system_name": "Plant Controller",
+  "system_description": "Safety component of an industrial machine",
+  "risk_tier": "HIGH",
+  "risk_tier_rationale": "Annex I product safety component.",
+  "owner": "Head of Analytics",
+  "data_inventory": [
+    "sales_orders",
+    "store_locations"
+  ],
+  "logging": {
+    "enabled": true,
+    "retention_days": 365,
+    "includes_model_inputs": true,
+    "includes_model_outputs": true
+  },
+  "change_control": {
+    "exists": true,
+    "approver_role": "Analytics Change Board",
+    "requires_testing": true,
+    "rollback_procedure": true
+  },
+  "ir_playbook": {
+    "exists": true,
+    "escalation_path": [
+      "Analyst on duty",
+      "Head of Analytics"
+    ],
+    "regulator_reporting_step": true,
+    "last_drill": "2026-06-01"
+  },
+  "vendor_review": {
+    "exists": true,
+    "vendors_assessed": [
+      "Cloud data warehouse"
+    ]
+  },
+  "access_control": {
+    "exists": true,
+    "rbac": true,
+    "mfa_admin": true,
+    "roles_defined": [
+      "viewer",
+      "admin"
+    ],
+    "last_review": "2026-10-01"
+  },
+  "retention": {
+    "exists": true,
+    "categories": {
+      "sales_orders": "7 years"
+    }
+  },
+  "monitoring": {
+    "enabled": true,
+    "alerts": [
+      "forecast_error_spike"
+    ]
+  },
+  "transparency": {
+    "exists": true,
+    "user_informed_of_ai": true,
+    "notice_url": "https://intranet.example.com/forecast-notice",
+    "limitations_documented": true
+  },
+  "model_card": {
+    "exists": true,
+    "location": "https://intranet.example.com/forecast-card",
+    "last_updated": "2026-09-01",
+    "includes_limitations": true,
+    "includes_performance_metrics": true
+  },
+  "data_provenance": {
+    "documented": true,
+    "sources": [
+      {
+        "name": "Order history 2019-2026",
+        "licence": "Internal data"
+      }
+    ]
+  },
+  "fairness_eval": {
+    "conducted": true,
+    "last_evaluation": "2026-08-15",
+    "metrics_measured": [
+      "error_by_region"
+    ],
+    "protected_attributes": [],
+    "findings_documented": true
+  },
+  "human_oversight": {
+    "exists": true,
+    "mechanism": "Planners approve every forecast before it is used",
+    "reviewer_role": "Demand planner"
+  },
+  "output_monitoring": {
+    "enabled": true,
+    "sample_rate": 0.1,
+    "review_frequency": "monthly"
+  }
+}

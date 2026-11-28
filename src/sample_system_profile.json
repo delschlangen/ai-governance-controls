@@ -2,7 +2,8 @@
   "system_name": "Acme Risk Triage",
   "system_description": "ML-powered ticket routing and priority classification for customer support",
   "deployment_date": "2024-03-15",
-  "risk_tier": "high",
+  "risk_tier": "minimal",
+  "risk_tier_rationale": "Routes and prioritises customer-support tickets for staff. Not an Annex III use case, not a product safety component, and it does not interact directly with people (Art. 50(1)).",
   
   "owner": "Program Manager, Trust Ops",
   
@@ -15,7 +16,7 @@
   
   "logging": {
     "enabled": true,
-    "retention_days": 90,
+    "retention_days": 180,
     "includes_model_inputs": true,
     "includes_model_outputs": true
   },

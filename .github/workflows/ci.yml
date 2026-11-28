@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Validate the control catalog
+        run: python -B src/validate_controls.py --strict
+      - name: Check generated catalog and crosswalk are up to date
+        run: python -B tools/build_catalog.py --check
+      - name: Check generated examples are up to date
+        run: python -B tools/regen_examples.py --check
+      - name: Run tests
+        run: python -B -m pytest
+
+  # The steps below are the README's "GitHub Actions" example, copied verbatim, so the
+  # published example is exercised on every push. Keep the two in sync.
+  example-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Validate the control catalog
+        run: python src/validate_controls.py --strict
+      - name: Evaluate the system profile
+        run: python src/main.py report -p src/sample_system_profile.json -o report.json
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-governance-report
+          path: report.json

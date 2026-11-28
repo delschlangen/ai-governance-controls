@@ -1,0 +1,5 @@
+# Check out every text file with LF line endings, on every platform.
+# tools/build_catalog.py --check and tools/regen_examples.py --check compare
+# files byte for byte, and the examples embed SHA-256 hashes of
+# controls/controls.yaml and the profiles, so CRLF checkouts would fail them.
+* text=auto eol=lf
