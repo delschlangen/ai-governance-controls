@@ -1,0 +1,337 @@
+# EU AI Act reference data used by the classifier, the validator and the reports.
+#
+# Legal basis: Regulation (EU) 2024/1689 (Artificial Intelligence Act), Official Journal of 12 July 2024,
+# as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI), in force since 27 July 2026.
+# Article titles are copied from the Official Journal text. Summaries are the maintainer's paraphrases:
+# read the cited article before relying on them.
+#
+# The "indicators" lists drive a keyword screen. A match is a prompt to review the system, not a legal
+# classification. Phrases are matched as whole words after lower-casing and replacing punctuation,
+# hyphens and underscores with spaces, so "ML-powered" never matches "power".
+
+regulation:
+  short_name: "EU AI Act"
+  citation: "Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744"
+  official_text: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  amending_act: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj"
+  reviewed: "2026-11-28"
+
+# Article 113, as amended. Shown next to obligations so users can see what applies when.
+application_dates:
+  - date: "2025-02-02"
+    applies: "General provisions, AI literacy (Art. 4) and prohibited practices (Art. 5)"
+  - date: "2025-08-02"
+    applies: "General-purpose AI models (Chapter V), notified bodies, governance and penalties"
+  - date: "2026-08-02"
+    applies: "Remaining provisions not listed here, including the transparency obligations in Art. 50"
+  - date: "2026-12-02"
+    applies: "Prohibitions in Art. 5(1)(ba) and (bb); end of the Art. 50(2) transition for generative systems placed on the market before 2 August 2026"
+  - date: "2027-12-02"
+    applies: "High-risk requirements for systems classified under Art. 6(2) and Annex III"
+  - date: "2028-08-02"
+    applies: "High-risk requirements for systems classified under Art. 6(1) and Annex I (product safety)"
+
+high_risk_application:
+  annex_iii: "2027-12-02"
+  annex_i: "2028-08-02"
+
+# Art. 5(1). Points (ba) and (bb) were inserted by Regulation (EU) 2026/1744.
+prohibited_practices:
+  - point: "5(1)(a)"
+    summary: "Subliminal, purposefully manipulative or deceptive techniques that materially distort behaviour and cause, or are reasonably likely to cause, significant harm"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["subliminal", "subliminal techniques", "purposefully manipulative techniques"]
+  - point: "5(1)(b)"
+    summary: "Exploiting vulnerabilities due to age, disability or a specific social or economic situation, causing or reasonably likely to cause significant harm"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["exploitation vulnerable", "exploit vulnerabilities", "exploits vulnerabilities", "exploiting vulnerabilities"]
+  - point: "5(1)(ba)"
+    summary: "Generating or manipulating realistic intimate images, video or audio of an identifiable person without their explicit consent"
+    applies_from: "2026-12-02"
+    indicators:
+      any: ["non consensual intimate", "nonconsensual intimate", "nudify", "nudifier", "nudification", "undress app", "undressing app", "sexual deepfake", "sexual deepfakes", "deepfake pornography", "deepfake porn"]
+  - point: "5(1)(bb)"
+    summary: "Generating or manipulating child sexual abuse material"
+    applies_from: "2026-12-02"
+    indicators:
+      any: ["child sexual abuse material", "csam"]
+  - point: "5(1)(c)"
+    summary: "Social scoring of people based on social behaviour or personal characteristics, leading to detrimental treatment in unrelated contexts or treatment that is unjustified or disproportionate"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["social scoring", "social score", "social credit score", "citizen score", "citizen scoring"]
+  - point: "5(1)(d)"
+    summary: "Assessing or predicting the risk that a person will commit a criminal offence, based solely on profiling or personality traits"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["predictive policing individual", "predict criminal offences", "predict criminal offenses", "predicts criminal offences", "predicts criminal offenses", "criminal offence prediction"]
+  - point: "5(1)(e)"
+    summary: "Creating or expanding facial recognition databases through untargeted scraping of facial images from the internet or CCTV footage"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["untargeted scraping of facial images", "facial image scraping", "scrapes facial images", "scraping facial images"]
+      all_groups:
+        - ["scrape", "scrapes", "scraping", "scraped"]
+        - ["facial images", "face images", "facial recognition database", "face database"]
+  - point: "5(1)(f)"
+    summary: "Inferring emotions of people in the workplace or in education institutions, except for medical or safety reasons"
+    applies_from: "2025-02-02"
+    indicators:
+      all_groups:
+        - ["emotion recognition", "emotion detection", "infer emotions", "infers emotions", "emotional state", "emotional states"]
+        - ["workplace", "employee", "employees", "workers", "school", "schools", "classroom", "students", "pupils", "education"]
+  - point: "5(1)(g)"
+    summary: "Biometric categorisation that deduces or infers race, political opinions, trade union membership, religious or philosophical beliefs, sex life or sexual orientation"
+    applies_from: "2025-02-02"
+    indicators:
+      all_groups:
+        - ["biometric categorisation", "biometric categorization", "biometric data", "facial analysis", "face analysis"]
+        - ["race", "ethnicity", "ethnic origin", "political opinions", "trade union", "religion", "religious beliefs", "sexual orientation", "sex life"]
+  - point: "5(1)(h)"
+    summary: "Real-time remote biometric identification in publicly accessible spaces for law enforcement, except in the narrowly defined cases the article lists"
+    applies_from: "2025-02-02"
+    indicators:
+      any: ["real time biometric public"]
+      all_groups:
+        - ["real time"]
+        - ["remote biometric identification", "biometric identification", "facial recognition", "face recognition"]
+        - ["publicly accessible", "public spaces", "public space", "law enforcement", "police"]
+
+# Annex III, "High-risk AI systems referred to in Article 6(2)". Titles are the official area headings.
+# An Annex III system is not high-risk when Art. 6(3) applies (for example a narrow procedural task), unless
+# it profiles natural persons; that assessment must be documented (Art. 6(4)) and registered (Art. 49(2)).
+annex_iii_areas:
+  - point: "1"
+    title: "Biometrics, in so far as their use is permitted under relevant Union or national law"
+    indicators:
+      any: ["facial recognition", "face recognition", "biometric identification", "remote biometric identification", "voice id", "voice identification", "speaker identification", "fingerprint identification", "biometric categorisation", "biometric categorization", "emotion recognition", "emotion detection"]
+  - point: "2"
+    title: "Critical infrastructure"
+    note: "Covers safety components in the management and operation of critical digital infrastructure, road traffic, or the supply of water, gas, heating or electricity."
+    indicators:
+      any: ["critical infrastructure", "critical digital infrastructure", "power grid", "electricity grid", "electricity supply", "electricity distribution", "water supply", "gas supply", "heating supply", "road traffic", "traffic control", "traffic management", "scada"]
+  - point: "3"
+    title: "Education and vocational training"
+    indicators:
+      any: ["admissions", "admission decisions", "student admission", "student admissions", "exam proctoring", "proctoring", "grading", "grade students", "learning outcomes", "student assessment", "assess students", "cheating detection", "detect cheating"]
+  - point: "4"
+    title: "Employment, workers' management and access to self-employment"
+    indicators:
+      any: ["hiring", "recruitment", "recruiting", "job applicants", "job applicant", "job applications", "candidate screening", "screen candidates", "cv screening", "screening cvs", "resume screening", "screening resumes", "applicant tracking", "performance review", "performance reviews", "promotion decisions", "employee monitoring", "monitor employees", "workforce monitoring", "task allocation", "termination of employment", "dismissal decisions"]
+  - point: "5"
+    title: "Access to and enjoyment of essential private services and essential public services and benefits"
+    indicators:
+      any: ["creditworthiness", "credit scoring", "credit score", "credit scores", "loan applicants", "loan applications", "loan approval", "lending decisions", "life insurance", "health insurance", "insurance pricing", "insurance premiums", "public benefits", "social benefits", "welfare benefits", "benefit eligibility", "emergency calls", "emergency dispatch", "emergency response", "patient triage"]
+  - point: "6"
+    title: "Law enforcement, in so far as their use is permitted under relevant Union or national law"
+    indicators:
+      any: ["law enforcement", "police", "policing", "criminal investigation", "criminal investigations", "polygraph", "lie detection", "lie detector", "recidivism", "reoffending", "crime analytics", "evidence reliability"]
+  - point: "7"
+    title: "Migration, asylum and border control management, in so far as their use is permitted under relevant Union or national law"
+    indicators:
+      any: ["asylum", "visa application", "visa applications", "border control", "border checks", "immigration", "residence permit", "residence permits", "migration risk"]
+  - point: "8"
+    title: "Administration of justice and democratic processes"
+    indicators:
+      any: ["judicial", "judicial authority", "court decisions", "court ruling", "court rulings", "sentencing", "parole", "dispute resolution", "election", "elections", "electoral", "voting behaviour", "voting behavior", "voter", "voters"]
+
+# Art. 50. These duties apply on top of any high-risk obligations (Art. 50(6)).
+# Art. 50(5): the information must be given clearly and distinguishably, at the latest at the first
+# interaction or exposure.
+transparency_triggers:
+  - ref: "50(1)"
+    duty_holder: "provider"
+    summary: "Design the system so that people are informed they are interacting with an AI system, unless that is obvious from the context"
+    applies_from: "2026-08-02"
+    indicators:
+      any: ["chatbot", "chatbots", "chat bot", "virtual assistant", "virtual agent", "conversational agent", "conversational ai", "voice assistant", "ai assistant"]
+  - ref: "50(2)"
+    duty_holder: "provider"
+    summary: "Mark synthetic audio, image, video or text outputs in a machine-readable format so they are detectable as AI-generated or manipulated"
+    applies_from: "2026-08-02"
+    transition: "Systems placed on the market before 2 August 2026 must comply by 2 December 2026 (Art. 111(4))."
+    indicators:
+      any: ["content generation", "synthetic media", "generative ai", "generative model", "text generation", "image generation", "video generation", "audio generation", "generates text", "generates images", "generates video", "generates audio", "text to image", "text to speech", "large language model", "llm", "synthetic audio", "synthetic images", "synthetic video", "synthetic text"]
+  - ref: "50(3)"
+    duty_holder: "deployer"
+    summary: "Inform the people exposed to an emotion recognition or biometric categorisation system that it is operating"
+    applies_from: "2026-08-02"
+    indicators:
+      any: ["emotion recognition", "emotion detection", "biometric categorisation", "biometric categorization"]
+  - ref: "50(4)"
+    duty_holder: "deployer"
+    summary: "Disclose that deep fake content is artificially generated or manipulated, and that AI-generated text published to inform the public on matters of public interest is AI-generated unless it has undergone human review or editorial control"
+    applies_from: "2026-08-02"
+    indicators:
+      any: ["deepfake", "deepfakes", "deep fake", "deep fakes", "face swap", "face swapping", "voice cloning", "voice clone", "synthetic news", "generated news"]
+
+obligations:
+  # Applies to providers and deployers of every AI system, whatever its tier.
+  all:
+    - ref: "4"
+      duty_holder: "provider and deployer"
+      text: "AI literacy: take measures to support the AI literacy of staff and others who operate or use the system on your behalf"
+      applies_from: "2025-02-02"
+  minimal:
+    - ref: "95"
+      duty_holder: "provider and deployer"
+      text: "Voluntary codes of conduct may be applied"
+      applies_from: "2026-08-02"
+  unacceptable:
+    - ref: "5"
+      duty_holder: "provider and deployer"
+      text: "The practice is prohibited: the system may not be placed on the market, put into service or used"
+  high:
+    provider:
+      - {ref: "9", text: "Risk management system"}
+      - {ref: "10", text: "Data and data governance"}
+      - {ref: "11", text: "Technical documentation (content set out in Annex IV)"}
+      - {ref: "12", text: "Record-keeping: automatic logging of events"}
+      - {ref: "13", text: "Transparency and provision of information to deployers (instructions for use)"}
+      - {ref: "14", text: "Human oversight"}
+      - {ref: "15", text: "Accuracy, robustness and cybersecurity"}
+      - {ref: "17", text: "Quality management system"}
+      - {ref: "18", text: "Documentation keeping (10 years)"}
+      - {ref: "19", text: "Automatically generated logs kept for at least six months"}
+      - {ref: "43", text: "Conformity assessment"}
+      - {ref: "47", text: "EU declaration of conformity"}
+      - {ref: "48", text: "CE marking"}
+      - {ref: "49", text: "Registration in the EU database"}
+      - {ref: "72", text: "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"}
+      - {ref: "73", text: "Reporting of serious incidents"}
+    deployer:
+      - {ref: "26", text: "Obligations of deployers: use according to the instructions, assign competent human oversight, check input data, monitor operation, keep logs for at least six months, inform workers and affected people"}
+      - {ref: "27", text: "Fundamental rights impact assessment, for public bodies, private entities providing public services, and deployers of Annex III points 5(b) and 5(c) systems"}
+      - {ref: "86", text: "Right to explanation of individual decision-making"}
+
+# Official article titles, Official Journal text of 12 July 2024. Articles marked "inserted" were added by
+# Regulation (EU) 2026/1744; their titles come from a consolidated text, not the Official Journal.
+annexes:
+  "Annex I": "List of Union harmonisation legislation"
+  "Annex III": "High-risk AI systems referred to in Article 6(2)"
+  "Annex IV": "Technical documentation referred to in Article 11(1)"
+
+inserted_articles:
+  "4a": "Processing of special categories of personal data for bias detection and correction"
+  "60a": "Testing of high-risk AI systems covered by Union harmonisation legislation listed in Section B of Annex I in real-world conditions outside AI regulatory sandboxes"
+  "75a": "Supervisory and enforcement powers of the AI Office"
+  "75b": "Commitments"
+  "75c": "Non-compliance, fines and periodic penalty payments"
+  "75d": "Safeguards and further specification"
+
+articles:
+  "1": "Subject matter"
+  "2": "Scope"
+  "3": "Definitions"
+  "4": "AI literacy"
+  "5": "Prohibited AI practices"
+  "6": "Classification rules for high-risk AI systems"
+  "7": "Amendments to Annex III"
+  "8": "Compliance with the requirements"
+  "9": "Risk management system"
+  "10": "Data and data governance"
+  "11": "Technical documentation"
+  "12": "Record-keeping"
+  "13": "Transparency and provision of information to deployers"
+  "14": "Human oversight"
+  "15": "Accuracy, robustness and cybersecurity"
+  "16": "Obligations of providers of high-risk AI systems"
+  "17": "Quality management system"
+  "18": "Documentation keeping"
+  "19": "Automatically generated logs"
+  "20": "Corrective actions and duty of information"
+  "21": "Cooperation with competent authorities"
+  "22": "Authorised representatives of providers of high-risk AI systems"
+  "23": "Obligations of importers"
+  "24": "Obligations of distributors"
+  "25": "Responsibilities along the AI value chain"
+  "26": "Obligations of deployers of high-risk AI systems"
+  "27": "Fundamental rights impact assessment for high-risk AI systems"
+  "28": "Notifying authorities"
+  "29": "Application of a conformity assessment body for notification"
+  "30": "Notification procedure"
+  "31": "Requirements relating to notified bodies"
+  "32": "Presumption of conformity with requirements relating to notified bodies"
+  "33": "Subsidiaries of notified bodies and subcontracting"
+  "34": "Operational obligations of notified bodies"
+  "35": "Identification numbers and lists of notified bodies"
+  "36": "Changes to notifications"
+  "37": "Challenge to the competence of notified bodies"
+  "38": "Coordination of notified bodies"
+  "39": "Conformity assessment bodies of third countries"
+  "40": "Harmonised standards and standardisation deliverables"
+  "41": "Common specifications"
+  "42": "Presumption of conformity with certain requirements"
+  "43": "Conformity assessment"
+  "44": "Certificates"
+  "45": "Information obligations of notified bodies"
+  "46": "Derogation from conformity assessment procedure"
+  "47": "EU declaration of conformity"
+  "48": "CE marking"
+  "49": "Registration"
+  "50": "Transparency obligations for providers and deployers of certain AI systems"
+  "51": "Classification of general-purpose AI models as general-purpose AI models with systemic risk"
+  "52": "Procedure"
+  "53": "Obligations for providers of general-purpose AI models"
+  "54": "Authorised representatives of providers of general-purpose AI models"
+  "55": "Obligations of providers of general-purpose AI models with systemic risk"
+  "56": "Codes of practice"
+  "57": "AI regulatory sandboxes"
+  "58": "Detailed arrangements for, and functioning of, AI regulatory sandboxes"
+  "59": "Further processing of personal data for developing certain AI systems in the public interest in the AI regulatory sandbox"
+  "60": "Testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes"
+  "61": "Informed consent to participate in testing in real world conditions outside AI regulatory sandboxes"
+  "62": "Measures for providers and deployers, in particular SMEs, including start-ups"
+  "63": "Derogations for specific operators"
+  "64": "AI Office"
+  "65": "Establishment and structure of the European Artificial Intelligence Board"
+  "66": "Tasks of the Board"
+  "67": "Advisory forum"
+  "68": "Scientific panel of independent experts"
+  "69": "Access to the pool of experts by the Member States"
+  "70": "Designation of national competent authorities and single points of contact"
+  "71": "EU database for high-risk AI systems listed in Annex III"
+  "72": "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+  "73": "Reporting of serious incidents"
+  "74": "Market surveillance and control of AI systems in the Union market"
+  "75": "Mutual assistance, market surveillance and control of general-purpose AI systems"
+  "76": "Supervision of testing in real world conditions by market surveillance authorities"
+  "77": "Powers of authorities protecting fundamental rights"
+  "78": "Confidentiality"
+  "79": "Procedure at national level for dealing with AI systems presenting a risk"
+  "80": "Procedure for dealing with AI systems classified by the provider as non-high-risk in application of Annex III"
+  "81": "Union safeguard procedure"
+  "82": "Compliant AI systems which present a risk"
+  "83": "Formal non-compliance"
+  "84": "Union AI testing support structures"
+  "85": "Right to lodge a complaint with a market surveillance authority"
+  "86": "Right to explanation of individual decision-making"
+  "87": "Reporting of infringements and protection of reporting persons"
+  "88": "Enforcement of the obligations of providers of general-purpose AI models"
+  "89": "Monitoring actions"
+  "90": "Alerts of systemic risks by the scientific panel"
+  "91": "Power to request documentation and information"
+  "92": "Power to conduct evaluations"
+  "93": "Power to request measures"
+  "94": "Procedural rights of economic operators of the general-purpose AI model"
+  "95": "Codes of conduct for voluntary application of specific requirements"
+  "96": "Guidelines from the Commission on the implementation of this Regulation"
+  "97": "Exercise of the delegation"
+  "98": "Committee procedure"
+  "99": "Penalties"
+  "100": "Administrative fines on Union institutions, bodies, offices and agencies"
+  "101": "Fines for providers of general-purpose AI models"
+  "102": "Amendment to Regulation (EC) No 300/2008"
+  "103": "Amendment to Regulation (EU) No 167/2013"
+  "104": "Amendment to Regulation (EU) No 168/2013"
+  "105": "Amendment to Directive 2014/90/EU"
+  "106": "Amendment to Directive (EU) 2016/797"
+  "107": "Amendment to Regulation (EU) 2018/858"
+  "108": "Amendments to Regulation (EU) 2018/1139"
+  "109": "Amendment to Regulation (EU) 2019/2144"
+  "110": "Amendment to Directive (EU) 2020/1828"
+  "111": "AI systems already placed on the market or put into service and general-purpose AI models already placed on the marked"
+  "112": "Evaluation and review"
+  "113": "Entry into force and application"
