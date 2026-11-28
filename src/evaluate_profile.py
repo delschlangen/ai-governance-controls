@@ -2,754 +2,561 @@
 """
 evaluate_profile.py
 
-Evaluates a system profile against the control catalog.
-Outputs a pass/fail report for each control with severity-weighted scoring.
+Evaluates a system profile against the control catalog and reports evidence
+coverage: which controls have evidence in the profile, a severity-weighted
+coverage figure, and the blocking gaps (failed controls at or above the
+--fail-on severity, default high).
+
+A control passes when the value at its evidence path is truthy (see truthy()).
+That only says the profile states something; nothing is verified.
 
 Usage:
-    python evaluate_profile.py [OPTIONS]
+    python src/evaluate_profile.py [-p PROFILE] [-c CONTROLS] [-f table|markdown|json]
+                                   [-o PATH] [-q] [--severity LEVEL] [--failed-only]
+                                   [--fail-on LEVEL] [--batch DIR]
 
-Options:
-    -p, --profile PATH    Path to system profile JSON (default: sample_system_profile.json)
-    -c, --controls PATH   Path to controls YAML (default: controls/controls.yaml)
-    -o, --output PATH     Output file path (optional, prints to stdout if not specified)
-    -f, --format FORMAT   Output format: table, markdown, json (default: table)
-    --severity LEVEL      Filter by minimum severity: low, medium, high, critical
-    --failed-only         Only show failed controls
-    --batch DIR           Evaluate all JSON profiles in directory
-    -q, --quiet           Suppress console output (useful with --output)
+--severity and --failed-only only filter the rows that are displayed. Scores,
+blocking gaps, status and the exit code always use the full catalog.
+
+Exit codes: 0 no blocking gaps, 1 blocking gaps, 2 usage error,
+3 (batch only) a profile's indicative tier is "unacceptable", 4 input error,
+5 internal error. In batch mode the precedence is 4 > 3 > 1 > 0.
 """
 
 import argparse
 import json
-import yaml
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Optional
-from datetime import datetime
+from typing import Any, Dict, List, Optional, Sequence
 
+_HERE = str(Path(__file__).resolve().parent)
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from catalog import (  # noqa: E402
+    DEFAULT_FAIL_ON, DEFAULT_PROFILE, EXIT_INPUT, EXIT_OK, EXIT_POLICY, EXIT_UNACCEPTABLE,
+    FAIL_ON_CHOICES, JS_WHITESPACE, SEVERITIES, SEVERITY_WEIGHTS, Doc, InputError, Outcome,
+    build_metadata, combine_exit_codes, display_path, dump_json, evidence_key, finish,
+    format_eu_ref, load_catalog, load_profile_with_hash, md_code, metadata_fields, one_line,
+    percent, resolve_format, severity_level, standalone_main, system_name_of, truncate,
+    utc_now_iso, add_common_output_args,
+)
+import risk_tier  # noqa: E402
+
+FLAG_KEYS = ("exists", "enabled", "conducted", "documented")
+EVIDENCE_DISPLAY_LIMIT = 200
+BATCH_NAME_LIMIT = 30
+
+
+# ---------------------------------------------------------------------------
+# Evaluation (ported to docs/engine.js: truthy, getPath, evaluateControls,
+# calculateScores)
+# ---------------------------------------------------------------------------
 
 def truthy(val: Any) -> bool:
-    """
-    Determine if a value indicates control compliance.
-    
-    Handles various evidence formats:
-    - Boolean: direct pass/fail
-    - Dict with 'exists' key: check exists flag
-    - Dict with 'enabled' key: check enabled flag  
-    - Dict with 'conducted' key: check conducted flag
-    - Non-empty lists/strings: pass
-    - None or empty: fail
+    """Does the value count as evidence?
+
+    - None -> False; a bool is itself.
+    - dict: if any flag key among exists, enabled, conducted, documented is
+      present, the FIRST present flag (in that order) decides and must be
+      exactly True, so "false", "no", 1, [] and {} all fail. A dict without
+      flag keys passes when it is not empty.
+    - list: passes when not empty. str: passes when not empty after stripping
+      whitespace (the JavaScript trim() whitespace set).
+    - int/float -> True. Anything else -> bool(val).
     """
     if val is None:
         return False
     if isinstance(val, bool):
         return val
     if isinstance(val, dict):
-        # Check common boolean indicators in dicts
-        if "exists" in val:
-            return bool(val["exists"])
-        if "enabled" in val:
-            return bool(val["enabled"])
-        if "conducted" in val:
-            return bool(val["conducted"])
-        if "documented" in val:
-            return bool(val["documented"])
-        # Non-empty dict with data is truthy
+        for flag in FLAG_KEYS:
+            if flag in val:
+                return val[flag] is True
         return len(val) > 0
-    if isinstance(val, (list, str)):
+    if isinstance(val, str):
+        return len(val.strip(JS_WHITESPACE)) > 0
+    if isinstance(val, list):
         return len(val) > 0
     if isinstance(val, (int, float)):
         return True
     return bool(val)
 
 
-def get_path(obj: Dict, path: str) -> Any:
-    """
-    Navigate a nested dict using dot notation.
-    
-    Example: get_path(obj, "logging.enabled") returns obj["logging"]["enabled"]
+def get_path(obj: Any, path: str) -> Any:
+    """Follow a dot path through nested dicts ("logging.enabled").
+
+    Returns None when a key is missing or an intermediate value is not a dict.
+    (JavaScript port: use own properties only.)
     """
     current = obj
-    for part in path.split("."):
-        if isinstance(current, dict):
-            current = current.get(part)
+    for part in str(path).split("."):
+        if isinstance(current, dict) and part in current:
+            current = current[part]
         else:
             return None
     return current
 
 
-def severity_to_weight(severity: str) -> int:
-    """Convert severity to numeric weight for scoring."""
-    weights = {
-        "critical": 4,
-        "high": 3,
-        "medium": 2,
-        "low": 1
-    }
-    return weights.get(severity.lower(), 1)
+def _string_list(value: Any) -> List[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if isinstance(item, (str, int, float)) and not isinstance(item, bool)]
 
 
-def severity_to_level(severity: str) -> int:
-    """Convert severity to numeric level for filtering."""
-    levels = {"low": 1, "medium": 2, "high": 3, "critical": 4}
-    return levels.get(severity.lower(), 0)
+def evaluate_controls(controls: Sequence[Dict[str, Any]], profile: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Evaluate every control (no filtering) against the profile.
 
-
-# Remediation guidance for each control - specific actionable steps
-REMEDIATION_GUIDANCE = {
-    "GOV-01": {
-        "steps": [
-            "Identify a senior stakeholder accountable for system outcomes",
-            "Document the owner's name, role, and contact information",
-            "Ensure owner has authority to make decisions about the system",
-            "Add owner field to system profile JSON"
-        ],
-        "artifacts": ["RACI matrix", "System ownership charter", "Org chart excerpt"]
-    },
-    "GOV-02": {
-        "steps": [
-            "Catalog all data sources ingested by the system",
-            "Document data types, schemas, and sensitivity classifications",
-            "Map data flows from source to model to output",
-            "Create a data dictionary with field-level descriptions"
-        ],
-        "artifacts": ["Data inventory spreadsheet", "Data flow diagram", "Data dictionary"]
-    },
-    "GOV-03": {
-        "steps": [
-            "Enable logging for authentication, authorization, and model inference",
-            "Set log retention period per compliance requirements (min 90 days)",
-            "Ensure logs include timestamp, user ID, action, and outcome",
-            "Configure log forwarding to centralized SIEM"
-        ],
-        "artifacts": ["Logging configuration", "Retention policy document", "SIEM integration docs"]
-    },
-    "GOV-04": {
-        "steps": [
-            "Establish a change control board or approval process",
-            "Require peer review for all model updates",
-            "Document rollback procedures",
-            "Maintain version history with change rationale"
-        ],
-        "artifacts": ["Change control procedure", "Approval workflow", "Version control logs"]
-    },
-    "GOV-05": {
-        "steps": [
-            "Create incident response playbook specific to AI failures",
-            "Define escalation paths and on-call responsibilities",
-            "Include model rollback and fallback procedures",
-            "Conduct tabletop exercises annually"
-        ],
-        "artifacts": ["IR playbook document", "Escalation matrix", "Tabletop exercise reports"]
-    },
-    "GOV-06": {
-        "steps": [
-            "Create vendor assessment questionnaire covering security and AI ethics",
-            "Review vendor's SOC 2, ISO 27001, or equivalent certifications",
-            "Document data processing agreements and liability terms",
-            "Conduct annual vendor risk reassessment"
-        ],
-        "artifacts": ["Vendor assessment template", "Security questionnaire responses", "DPA agreements"]
-    },
-    "GOV-07": {
-        "steps": [
-            "Implement role-based access control (RBAC)",
-            "Apply least privilege principle to admin functions",
-            "Enable multi-factor authentication for privileged access",
-            "Conduct quarterly access reviews"
-        ],
-        "artifacts": ["RBAC policy", "Access matrix", "Quarterly access review logs"]
-    },
-    "GOV-08": {
-        "steps": [
-            "Define retention periods for each data category",
-            "Implement automated data deletion or archival",
-            "Document legal and regulatory retention requirements",
-            "Create data retention schedule"
-        ],
-        "artifacts": ["Retention policy", "Retention schedule", "Deletion audit logs"]
-    },
-    "GOV-09": {
-        "steps": [
-            "Set up monitoring for model performance drift",
-            "Configure alerts for anomalous input patterns",
-            "Create dashboard for key model metrics",
-            "Define alert thresholds and escalation procedures"
-        ],
-        "artifacts": ["Monitoring dashboard", "Alert configuration", "Runbook for alerts"]
-    },
-    "GOV-10": {
-        "steps": [
-            "Create user-facing documentation explaining AI involvement",
-            "Document system limitations and failure modes",
-            "Provide clear feedback mechanisms for users",
-            "Include AI disclosure in terms of service"
-        ],
-        "artifacts": ["User documentation", "Limitations disclosure", "ToS AI addendum"]
-    },
-    "GOV-11": {
-        "steps": [
-            "Create model card documenting intended use and limitations",
-            "Document training data characteristics and known biases",
-            "Include performance metrics across relevant subgroups",
-            "Update documentation with each model version"
-        ],
-        "artifacts": ["Model card", "Performance reports", "Limitation documentation"]
-    },
-    "GOV-12": {
-        "steps": [
-            "Document all training data sources with URLs/references",
-            "Record licensing terms for each dataset",
-            "Document consent status for personal data",
-            "Maintain data lineage from source to model"
-        ],
-        "artifacts": ["Data provenance log", "License inventory", "Consent records"]
-    },
-    "GOV-13": {
-        "steps": [
-            "Define relevant protected groups for fairness evaluation",
-            "Run disaggregated performance analysis across groups",
-            "Set acceptable disparity thresholds",
-            "Document mitigation steps for identified biases"
-        ],
-        "artifacts": ["Fairness evaluation report", "Bias mitigation plan", "Disaggregated metrics"]
-    },
-    "GOV-14": {
-        "steps": [
-            "Define which decisions require human review",
-            "Create workflow for human-in-the-loop review",
-            "Set criteria for escalation to human decision-maker",
-            "Document override procedures and logging"
-        ],
-        "artifacts": ["Human oversight policy", "Review workflow", "Override logs"]
-    },
-    "GOV-15": {
-        "steps": [
-            "Implement output sampling and review process",
-            "Create taxonomy of harmful or off-policy outputs",
-            "Set up automated content filters where applicable",
-            "Conduct periodic manual output audits"
-        ],
-        "artifacts": ["Output review policy", "Sampling methodology", "Audit reports"]
-    }
-}
-
-
-def evaluate_controls(
-    controls: List[Dict],
-    profile: Dict,
-    min_severity: Optional[str] = None,
-    failed_only: bool = False
-) -> List[Dict]:
-    """
-    Evaluate each control against the system profile.
-
-    Args:
-        controls: List of control definitions
-        profile: System profile to evaluate
-        min_severity: Filter to only include controls at or above this severity
-        failed_only: Only include failed controls in results
-
-    Returns list of results with pass/fail status and details.
+    For each control: severity = lower-cased severity; weight =
+    SEVERITY_WEIGHTS[severity] (1 for an unknown severity); evidence_path =
+    the evidence string without its leading "system_profile."; evidence_value =
+    get_path(profile, evidence_path); passed = truthy(evidence_value).
     """
     results = []
-    min_level = severity_to_level(min_severity) if min_severity else 0
-
     for control in controls:
-        # Filter by severity if specified
-        if min_severity and severity_to_level(control["severity"]) < min_level:
-            continue
-
-        # Extract evidence path (remove "system_profile." prefix)
-        evidence_path = control["evidence"].replace("system_profile.", "")
-
-        # Get the evidence value from profile
-        evidence_value = get_path(profile, evidence_path)
-
-        # Evaluate
-        passed = truthy(evidence_value)
-
-        # Skip if we only want failed and this passed
-        if failed_only and passed:
-            continue
-
-        # Get remediation guidance
-        guidance = REMEDIATION_GUIDANCE.get(control["id"], {})
-
+        severity = str(control.get("severity", "")).strip().lower()
+        evidence = str(control.get("evidence", ""))
+        path = evidence_key(evidence)
+        value = get_path(profile, path)
+        refs = []
+        for entry in control.get("eu_ai_act") or []:
+            if isinstance(entry, dict) and isinstance(entry.get("ref"), str):
+                note = entry.get("note")
+                refs.append({
+                    "ref": entry["ref"],
+                    "title": entry.get("title"),
+                    "note": note if isinstance(note, str) and note.strip() else None,
+                    "display": format_eu_ref(entry),
+                })
+        remediation = control.get("remediation") if isinstance(control.get("remediation"), dict) else {}
+        note = control.get("nist_ai_rmf_note")
         results.append({
-            "id": control["id"],
-            "title": control["title"],
+            "id": control.get("id"),
+            "title": control.get("title", ""),
             "requirement": control.get("requirement", ""),
-            "severity": control["severity"],
-            "weight": severity_to_weight(control["severity"]),
-            "passed": passed,
-            "evidence_path": evidence_path,
-            "evidence_value": evidence_value,
-            "nist_mapping": control.get("nist_ai_rmf", []),
-            "eu_article": control.get("eu_ai_act_article", ""),
-            "remediation_steps": guidance.get("steps", []),
-            "required_artifacts": guidance.get("artifacts", [])
+            "severity": severity,
+            "weight": SEVERITY_WEIGHTS.get(severity, 1),
+            "passed": truthy(value),
+            "evidence": evidence,
+            "evidence_path": path,
+            "evidence_value": value,
+            "nist_ai_rmf": _string_list(control.get("nist_ai_rmf")),
+            "nist_ai_rmf_note": note if isinstance(note, str) and note.strip() else None,
+            "eu_ai_act": refs,
+            "remediation": {
+                "steps": _string_list(remediation.get("steps")),
+                "typical_evidence": _string_list(remediation.get("typical_evidence")),
+            },
         })
-
     return results
 
 
-def calculate_scores(results: List[Dict]) -> Dict:
-    """Calculate overall and severity-weighted scores."""
-    total_controls = len(results)
-    passed_controls = sum(1 for r in results if r["passed"])
-    
-    # Weighted scoring
+def status_label(blocking: int) -> str:
+    return "No blocking gaps" if blocking == 0 else f"{blocking} blocking gap(s)"
+
+
+def is_blocking(result: Dict[str, Any], fail_on: str) -> bool:
+    level = severity_level(fail_on)
+    return bool(level) and not result["passed"] and severity_level(result["severity"]) >= level
+
+
+def calculate_scores(results: Sequence[Dict[str, Any]], fail_on: str = DEFAULT_FAIL_ON) -> Dict[str, Any]:
+    """Scores over all results (callers must pass the full catalog's results).
+
+    pass_rate = passed/total, weighted_score = earned weight/total weight, both
+    percentages rounded half up to one decimal (catalog.percent). A blocking
+    failure is a failed control whose severity is at or above fail_on
+    ("none" disables the gate).
+    """
+    if fail_on not in FAIL_ON_CHOICES:
+        raise ValueError(f"fail_on must be one of {', '.join(FAIL_ON_CHOICES)}, got {fail_on!r}")
+    total = len(results)
+    passed = sum(1 for r in results if r["passed"])
     total_weight = sum(r["weight"] for r in results)
     earned_weight = sum(r["weight"] for r in results if r["passed"])
-    
-    # By severity
-    by_severity = {}
-    for sev in ["high", "medium", "low"]:
-        sev_results = [r for r in results if r["severity"] == sev]
-        if sev_results:
-            by_severity[sev] = {
-                "total": len(sev_results),
-                "passed": sum(1 for r in sev_results if r["passed"]),
-                "failed": sum(1 for r in sev_results if not r["passed"])
-            }
-    
+    by_severity: Dict[str, Dict[str, int]] = {}
+    for severity in SEVERITIES:
+        rows = [r for r in results if r["severity"] == severity]
+        if rows:
+            ok = sum(1 for r in rows if r["passed"])
+            by_severity[severity] = {"total": len(rows), "passed": ok, "failed": len(rows) - ok}
+    blocking = [r["id"] for r in results if is_blocking(r, fail_on)]
     return {
-        "total": total_controls,
-        "passed": passed_controls,
-        "failed": total_controls - passed_controls,
-        "pass_rate": round(passed_controls / total_controls * 100, 1) if total_controls > 0 else 0,
-        "weighted_score": round(earned_weight / total_weight * 100, 1) if total_weight > 0 else 0,
-        "by_severity": by_severity
+        "total": total,
+        "passed": passed,
+        "failed": total - passed,
+        "pass_rate": percent(passed, total),
+        "weighted_score": percent(earned_weight, total_weight),
+        "by_severity": by_severity,
+        "fail_on": fail_on,
+        "blocking_failures": len(blocking),
+        "blocking_controls": blocking,
+        "failed_controls": [r["id"] for r in results if not r["passed"]],
+        "status": "blocking_gaps" if blocking else "no_blocking_gaps",
+        "status_label": status_label(len(blocking)),
     }
 
 
-def print_report(results: List[Dict], scores: Dict, profile: Dict, output_format: str = "table"):
-    """Print the evaluation report."""
-    
-    print("=" * 80)
-    print("AI GOVERNANCE CONTROL EVALUATION REPORT")
-    print("=" * 80)
-    print(f"System: {profile.get('system_name', 'Unknown')}")
-    print(f"Evaluated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print(f"Controls Evaluated: {scores['total']}")
-    print("=" * 80)
-    
-    # Results table
-    print("\n## Control Results\n")
-    print("| ID | Control | Severity | Result |")
-    print("|------|---------|----------|--------|")
-    
+def select_rows(results: Sequence[Dict[str, Any]], min_severity: Optional[str] = None,
+                failed_only: bool = False) -> List[Dict[str, Any]]:
+    """Display filter only: never use the output for scoring."""
+    level = severity_level(min_severity) if min_severity else 0
+    rows = []
     for r in results:
-        status = "✅ PASS" if r["passed"] else "❌ FAIL"
-        print(f"| {r['id']} | {r['title']} | {r['severity']} | {status} |")
-    
-    # Summary
-    print("\n" + "=" * 80)
-    print("## Summary\n")
-    print(f"**Overall Pass Rate:** {scores['pass_rate']}% ({scores['passed']}/{scores['total']})")
-    print(f"**Weighted Score:** {scores['weighted_score']}%")
-    print(f"  _(High-severity controls weighted 3x, medium 2x, low 1x)_\n")
-    
-    print("### By Severity\n")
-    print("| Severity | Passed | Failed | Rate |")
-    print("|----------|--------|--------|------|")
-    for sev in ["high", "medium", "low"]:
-        if sev in scores["by_severity"]:
-            s = scores["by_severity"][sev]
-            rate = round(s["passed"] / s["total"] * 100, 1) if s["total"] > 0 else 0
-            print(f"| {sev} | {s['passed']} | {s['failed']} | {rate}% |")
-    
-    # Failed controls detail
-    failed = [r for r in results if not r["passed"]]
-    if failed:
-        print("\n" + "=" * 80)
-        print("## Failed Controls - Remediation Required\n")
-        for r in failed:
-            print(f"### {r['id']}: {r['title']}")
-            print(f"- **Severity:** {r['severity']}")
-            print(f"- **Requirement:** {r.get('requirement', 'N/A')}")
-            print(f"- **Evidence Path:** `{r['evidence_path']}`")
-            print(f"- **Current Value:** `{r['evidence_value']}`")
-            if r["nist_mapping"]:
-                print(f"- **NIST AI RMF:** {', '.join(r['nist_mapping'])}")
-            if r["eu_article"]:
-                print(f"- **EU AI Act:** {r['eu_article']}")
-            # Show remediation steps
-            if r.get("remediation_steps"):
-                print("\n**Remediation Steps:**")
-                for i, step in enumerate(r["remediation_steps"], 1):
-                    print(f"  {i}. {step}")
-            if r.get("required_artifacts"):
-                print(f"\n**Required Artifacts:** {', '.join(r['required_artifacts'])}")
-            print()
+        if level and severity_level(r["severity"]) < level:
+            continue
+        if failed_only and r["passed"]:
+            continue
+        rows.append(r)
+    return rows
 
 
-def generate_markdown_report(results: List[Dict], scores: Dict, profile: Dict) -> str:
-    """Generate a markdown report suitable for saving to file."""
-    lines = []
-    
-    lines.append("# AI Governance Control Evaluation Report\n")
-    lines.append(f"**System:** {profile.get('system_name', 'Unknown')}\n")
-    lines.append(f"**Evaluated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-    lines.append(f"**Controls Evaluated:** {scores['total']}\n")
-    
-    # Summary box
-    lines.append("\n## Executive Summary\n")
-    lines.append(f"| Metric | Value |")
-    lines.append(f"|--------|-------|")
-    lines.append(f"| Overall Pass Rate | {scores['pass_rate']}% |")
-    lines.append(f"| Weighted Score | {scores['weighted_score']}% |")
-    lines.append(f"| Controls Passed | {scores['passed']}/{scores['total']} |")
-    lines.append(f"| High-Severity Failures | {scores['by_severity'].get('high', {}).get('failed', 0)} |")
-    
-    # Results table
-    lines.append("\n## Control Results\n")
-    lines.append("| ID | Control | Severity | Result |")
-    lines.append("|------|---------|----------|--------|")
-    
-    for r in results:
-        status = "✅ PASS" if r["passed"] else "❌ FAIL"
-        lines.append(f"| {r['id']} | {r['title']} | {r['severity']} | {status} |")
-    
-    # By severity
-    lines.append("\n## Results by Severity\n")
-    lines.append("| Severity | Passed | Failed | Rate |")
-    lines.append("|----------|--------|--------|------|")
-    for sev in ["high", "medium", "low"]:
-        if sev in scores["by_severity"]:
-            s = scores["by_severity"][sev]
-            rate = round(s["passed"] / s["total"] * 100, 1) if s["total"] > 0 else 0
-            lines.append(f"| {sev} | {s['passed']} | {s['failed']} | {rate}% |")
-    
-    # Failed controls
-    failed = [r for r in results if not r["passed"]]
-    if failed:
-        lines.append("\n## Failed Controls - Remediation Required\n")
-        for r in failed:
-            lines.append(f"### {r['id']}: {r['title']}\n")
-            lines.append(f"- **Severity:** {r['severity']}")
-            lines.append(f"- **Requirement:** {r.get('requirement', 'N/A')}")
-            lines.append(f"- **Evidence Path:** `{r['evidence_path']}`")
-            lines.append(f"- **Current Value:** `{r['evidence_value']}`")
-            if r["nist_mapping"]:
-                lines.append(f"- **NIST AI RMF:** {', '.join(r['nist_mapping'])}")
-            if r["eu_article"]:
-                lines.append(f"- **EU AI Act:** {r['eu_article']}")
-            # Add remediation steps
-            if r.get("remediation_steps"):
-                lines.append("\n**Remediation Steps:**")
-                for i, step in enumerate(r["remediation_steps"], 1):
-                    lines.append(f"{i}. {step}")
-            if r.get("required_artifacts"):
-                lines.append(f"\n**Required Artifacts:** {', '.join(r['required_artifacts'])}")
-            lines.append("")
-    else:
-        lines.append("\n## All Controls Passed\n")
-        lines.append("No remediation required.\n")
-
-    return "\n".join(lines)
+def filter_description(min_severity: Optional[str], failed_only: bool) -> str:
+    parts = []
+    if min_severity:
+        parts.append(f"severity {min_severity} or above")
+    if failed_only:
+        parts.append("failed only")
+    return ", ".join(parts)
 
 
-def generate_json_report(results: List[Dict], scores: Dict, profile: Dict) -> str:
-    """Generate a JSON report for programmatic use."""
-    report = {
-        "metadata": {
-            "system_name": profile.get("system_name", "Unknown"),
-            "system_description": profile.get("system_description", ""),
-            "evaluated_at": datetime.now().isoformat(),
-            "controls_evaluated": scores["total"]
+# ---------------------------------------------------------------------------
+# Report building and rendering
+# ---------------------------------------------------------------------------
+
+def control_json(result: Dict[str, Any], fail_on: str) -> Dict[str, Any]:
+    return {
+        "id": result["id"],
+        "title": result["title"],
+        "requirement": result["requirement"],
+        "severity": result["severity"],
+        "weight": result["weight"],
+        "passed": result["passed"],
+        "blocking": is_blocking(result, fail_on),
+        "evidence": result["evidence"],
+        "evidence_path": result["evidence_path"],
+        "evidence_value": result["evidence_value"],
+        "nist_ai_rmf": result["nist_ai_rmf"],
+        "nist_ai_rmf_note": result["nist_ai_rmf_note"],
+        "eu_ai_act": result["eu_ai_act"],
+        "remediation": result["remediation"],
+    }
+
+
+def build_report(catalog: Dict[str, Any], profile: Dict[str, Any], profile_path: Any,
+                 profile_sha256: str, results: List[Dict[str, Any]], scores: Dict[str, Any],
+                 generated_at: str, min_severity: Optional[str] = None,
+                 failed_only: bool = False) -> Dict[str, Any]:
+    """The evaluation report as a JSON-ready dict; table and Markdown render it."""
+    shown = select_rows(results, min_severity, failed_only)
+    return {
+        "metadata": build_metadata(catalog, generated_at, profile, profile_path, profile_sha256),
+        "summary": scores,
+        "filters": {"severity": min_severity, "failed_only": bool(failed_only)},
+        "shown": [r["id"] for r in shown],
+        "controls": [control_json(r, scores["fail_on"]) for r in results],
+        "nist_text": {
+            sid: catalog["nist"]["subcategories"].get(sid)
+            for r in results for sid in r["nist_ai_rmf"]
+            if sid in catalog["nist"]["subcategories"]
         },
-        "summary": {
+    }
+
+
+def evidence_display(value: Any, markdown: bool) -> str:
+    if value is None:
+        return "missing or null"
+    text = truncate(json.dumps(value, ensure_ascii=False), EVIDENCE_DISPLAY_LIMIT)
+    return md_code(text) if markdown else text
+
+
+def gate_text(summary: Dict[str, Any]) -> str:
+    if summary["fail_on"] == "none":
+        return f"{summary['status_label']} (gate disabled with --fail-on none)"
+    return f"{summary['status_label']} (gate: failed controls of severity {summary['fail_on']} or above)"
+
+
+def summary_fields(summary: Dict[str, Any]) -> List[Any]:
+    return [
+        ("Evidence coverage",
+         f"{summary['passed']} of {summary['total']} controls have evidence ({summary['pass_rate']}%)"),
+        ("Severity-weighted coverage",
+         f"{summary['weighted_score']}% (weights: critical 4, high 3, medium 2, low 1)"),
+        ("Blocking gaps", gate_text(summary)),
+    ]
+
+
+def render_evaluation_sections(doc: Doc, report: Dict[str, Any], show_filter: bool = True) -> None:
+    """By-severity table, controls table and failed-control details."""
+    summary = report["summary"]
+    controls = report["controls"]
+    shown_ids = report.get("shown", [c["id"] for c in controls])
+    shown = [c for c in controls if c["id"] in set(shown_ids)]
+    filters = report.get("filters") or {}
+    nist_text = report.get("nist_text") or {}
+
+    doc.subheading("By severity")
+    doc.table(
+        ["Severity", "Controls", "With evidence", "Gaps"],
+        [[sev, s["total"], s["passed"], s["failed"]] for sev, s in summary["by_severity"].items()],
+        align_right=(1, 2, 3),
+    )
+
+    doc.heading("Controls")
+    description = filter_description(filters.get("severity"), filters.get("failed_only", False))
+    if show_filter and description:
+        doc.para(f"Showing {len(shown)} of {len(controls)} controls (filter: {description}). "
+                 "Scores and blocking gaps always cover the full catalog.")
+    if not shown:
+        doc.para("No controls match the filter.")
+    else:
+        rows = []
+        for c in shown:
+            result = "PASS" if c["passed"] else ("FAIL (blocking)" if c["blocking"] else "FAIL")
+            rows.append([c["id"], c["title"], c["severity"], result])
+        doc.table(["ID", "Control", "Severity", "Result"], rows)
+
+    doc.heading("Gaps and remediation")
+    failed_shown = [c for c in shown if not c["passed"]]
+    if summary["total"] > 0 and summary["failed"] == 0:
+        doc.para("All controls have evidence.")
+        return
+    if not failed_shown:
+        doc.para(f"No failed controls match the filter ({summary['failed']} failed in total).")
+        return
+    for c in failed_shown:
+        doc.subheading(f"{c['id']} {c['title']}")
+        doc.fields([
+            ("Severity", f"{c['severity']} ({'blocking' if c['blocking'] else 'not blocking'})"),
+            ("Requirement", one_line(c["requirement"])),
+            ("Evidence", f"{c['evidence']} = {evidence_display(c['evidence_value'], doc.markdown)}"),
+        ])
+        doc.labeled_list("NIST AI RMF 1.0", [
+            f"{sid}: {nist_text[sid]}" if sid in nist_text else sid for sid in c["nist_ai_rmf"]
+        ] + ([f"Note: {c['nist_ai_rmf_note']}"] if c["nist_ai_rmf_note"] else []))
+        doc.labeled_list("EU AI Act", [ref["display"] for ref in c["eu_ai_act"]])
+        doc.labeled_list("Remediation steps", c["remediation"]["steps"], numbered=True)
+        doc.labeled_list("Typical evidence", c["remediation"]["typical_evidence"])
+
+
+def render_text(report: Dict[str, Any], fmt: str) -> str:
+    doc = Doc(fmt)
+    doc.title("AI governance control evaluation")
+    doc.fields(metadata_fields(report["metadata"]))
+    doc.heading("Summary")
+    doc.fields(summary_fields(report["summary"]))
+    render_evaluation_sections(doc, report)
+    doc.disclaimer()
+    return doc.render()
+
+
+def render_table(report: Dict[str, Any]) -> str:
+    return render_text(report, "table")
+
+
+def render_markdown(report: Dict[str, Any]) -> str:
+    return render_text(report, "markdown")
+
+
+def render_json(report: Dict[str, Any]) -> str:
+    return dump_json(report)
+
+
+def render(report: Dict[str, Any], fmt: str) -> str:
+    if fmt == "json":
+        return render_json(report)
+    return render_text(report, fmt)
+
+
+# ---------------------------------------------------------------------------
+# Batch mode
+# ---------------------------------------------------------------------------
+
+def evaluate_batch(batch_dir: Any, catalog: Dict[str, Any], fail_on: str = DEFAULT_FAIL_ON,
+                   generated_at: Optional[str] = None) -> Dict[str, Any]:
+    """Evaluate and classify every *.json profile in a directory (sorted by name).
+
+    A file that cannot be loaded becomes an error row {profile, error}, listed
+    both in batch_results and in errors; it is never dropped.
+    """
+    batch_dir = Path(batch_dir)
+    if not batch_dir.is_dir():
+        raise InputError(f"{batch_dir}: batch directory not found")
+    generated_at = generated_at or utc_now_iso()
+    rows: List[Dict[str, Any]] = []
+    errors: List[Dict[str, Any]] = []
+    files = sorted(batch_dir.glob("*.json"))
+    for path in files:
+        try:
+            profile, sha = load_profile_with_hash(path)
+        except InputError as exc:
+            row = {"profile": path.name, "error": str(exc)}
+            rows.append(row)
+            errors.append(row)
+            continue
+        results = evaluate_controls(catalog["controls"], profile)
+        scores = calculate_scores(results, fail_on)
+        classification = risk_tier.classify(profile, catalog["eu"])
+        rows.append({
+            "profile": path.name,
+            "profile_sha256": sha,
+            "system_name": system_name_of(profile),
             "pass_rate": scores["pass_rate"],
             "weighted_score": scores["weighted_score"],
-            "total_controls": scores["total"],
             "passed": scores["passed"],
             "failed": scores["failed"],
-            "by_severity": scores["by_severity"]
-        },
-        "controls": [
-            {
-                "id": r["id"],
-                "title": r["title"],
-                "requirement": r.get("requirement", ""),
-                "severity": r["severity"],
-                "passed": r["passed"],
-                "evidence_path": r["evidence_path"],
-                "evidence_value": r["evidence_value"],
-                "nist_mapping": r["nist_mapping"],
-                "eu_article": r["eu_article"],
-                "remediation": {
-                    "steps": r.get("remediation_steps", []),
-                    "artifacts": r.get("required_artifacts", [])
-                } if not r["passed"] else None
-            }
-            for r in results
-        ],
-        "failed_controls": [
-            {
-                "id": r["id"],
-                "title": r["title"],
-                "severity": r["severity"],
-                "remediation_steps": r.get("remediation_steps", []),
-                "required_artifacts": r.get("required_artifacts", [])
-            }
-            for r in results if not r["passed"]
-        ]
-    }
-    return json.dumps(report, indent=2, default=str)
+            "total": scores["total"],
+            "blocking_failures": scores["blocking_failures"],
+            "failed_controls": scores["failed_controls"],
+            "blocking_controls": scores["blocking_controls"],
+            "status": scores["status"],
+            "risk_tier": classification["tier"],
+            "tier_basis": classification["basis"],
+        })
+    metadata = build_metadata(catalog, generated_at)
+    disclaimer = metadata.pop("disclaimer")
+    metadata.update({
+        "batch_dir": display_path(batch_dir),
+        "fail_on": fail_on,
+        "profiles_found": len(files),
+        "profiles_evaluated": len(files) - len(errors),
+        "profiles_with_errors": len(errors),
+    })
+    metadata["disclaimer"] = disclaimer
+    return {"metadata": metadata, "batch_results": rows, "errors": errors}
 
 
-def evaluate_single_profile(
-    profile_path: Path,
-    controls: List[Dict],
-    output_format: str,
-    output_path: Optional[Path],
-    min_severity: Optional[str],
-    failed_only: bool,
-    quiet: bool
-) -> Tuple[Dict, int]:
-    """Evaluate a single profile and return results."""
-    with open(profile_path) as f:
-        profile = json.load(f)
+def batch_exit_code(report: Dict[str, Any]) -> int:
+    codes = []
+    if report["errors"]:
+        codes.append(EXIT_INPUT)
+    for row in report["batch_results"]:
+        if row.get("risk_tier") == "unacceptable":
+            codes.append(EXIT_UNACCEPTABLE)
+        if row.get("blocking_failures"):
+            codes.append(EXIT_POLICY)
+    return combine_exit_codes(codes)
 
-    results = evaluate_controls(controls, profile, min_severity, failed_only)
-    scores = calculate_scores(results)
 
-    # Generate output
-    if output_format == "json":
-        output = generate_json_report(results, scores, profile)
-    elif output_format == "markdown":
-        output = generate_markdown_report(results, scores, profile)
+def render_batch_text(report: Dict[str, Any], fmt: str) -> str:
+    doc = Doc(fmt)
+    meta = report["metadata"]
+    doc.title("AI governance batch evaluation")
+    doc.fields([
+        ("Directory", str(meta["batch_dir"])),
+        ("Profiles", f"{meta['profiles_found']} found, {meta['profiles_evaluated']} evaluated, "
+                     f"{meta['profiles_with_errors']} could not be read"),
+    ] + metadata_fields(meta) + [
+        ("Gate", "disabled (--fail-on none)" if meta["fail_on"] == "none"
+         else f"failed controls of severity {meta['fail_on']} or above"),
+    ])
+    doc.heading("Results")
+    if not report["batch_results"]:
+        doc.para("No JSON profiles found.")
     else:
-        output = None
-
-    # Print or save
-    if not quiet:
-        if output_format in ("json", "markdown"):
-            print(output)
-        else:
-            print_report(results, scores, profile)
-
-    if output_path:
-        if output_format == "json":
-            content = generate_json_report(results, scores, profile)
-        elif output_format == "markdown":
-            content = generate_markdown_report(results, scores, profile)
-        else:
-            content = generate_markdown_report(results, scores, profile)
-
-        with open(output_path, "w") as f:
-            f.write(content)
-        if not quiet:
-            print(f"\nReport saved to: {output_path}")
-
-    high_failures = scores["by_severity"].get("high", {}).get("failed", 0)
-    return scores, 1 if high_failures > 0 else 0
-
-
-def evaluate_batch(
-    batch_dir: Path,
-    controls: List[Dict],
-    output_format: str,
-    min_severity: Optional[str],
-    failed_only: bool,
-    quiet: bool
-) -> int:
-    """Evaluate all JSON profiles in a directory."""
-    profiles = list(batch_dir.glob("*.json"))
-
-    if not profiles:
-        print(f"No JSON profiles found in {batch_dir}")
-        return 1
-
-    print(f"Found {len(profiles)} profiles to evaluate\n")
-    print("=" * 80)
-
-    all_results = []
-    exit_code = 0
-
-    for profile_path in profiles:
-        if not quiet:
-            print(f"\nEvaluating: {profile_path.name}")
-            print("-" * 40)
-
-        try:
-            with open(profile_path) as f:
-                profile = json.load(f)
-
-            results = evaluate_controls(controls, profile, min_severity, failed_only)
-            scores = calculate_scores(results)
-
-            all_results.append({
-                "profile": profile_path.name,
-                "system_name": profile.get("system_name", "Unknown"),
-                "pass_rate": scores["pass_rate"],
-                "weighted_score": scores["weighted_score"],
-                "passed": scores["passed"],
-                "failed": scores["failed"],
-                "high_failures": scores["by_severity"].get("high", {}).get("failed", 0)
-            })
-
-            if not quiet:
-                print(f"  Pass Rate: {scores['pass_rate']}%")
-                print(f"  Weighted Score: {scores['weighted_score']}%")
-                print(f"  Failed: {scores['failed']}")
-
-            if scores["by_severity"].get("high", {}).get("failed", 0) > 0:
-                exit_code = 1
-
-        except Exception as e:
-            print(f"  ERROR: {e}")
-            exit_code = 1
-
-    # Print summary
-    print("\n" + "=" * 80)
-    print("BATCH EVALUATION SUMMARY")
-    print("=" * 80)
-    print(f"\n| Profile | System | Pass Rate | Weighted | High Failures |")
-    print("|---------|--------|-----------|----------|---------------|")
-    for r in all_results:
-        print(f"| {r['profile'][:20]} | {r['system_name'][:15]} | {r['pass_rate']}% | {r['weighted_score']}% | {r['high_failures']} |")
-
-    if output_format == "json":
-        print("\n" + json.dumps({"batch_results": all_results}, indent=2))
-
-    return exit_code
+        rows = []
+        for row in report["batch_results"]:
+            if "error" in row:
+                rows.append([row["profile"], "ERROR: could not be read", "", "", "", ""])
+                continue
+            name = one_line(row["system_name"]) or "(unnamed)"
+            blocking = str(row["blocking_failures"])
+            if row["blocking_controls"]:
+                blocking += f" ({', '.join(row['blocking_controls'])})"
+            if not doc.markdown:
+                name = truncate(name, BATCH_NAME_LIMIT)
+                blocking = truncate(blocking, BATCH_NAME_LIMIT)
+            rows.append([
+                row["profile"], name,
+                f"{row['passed']}/{row['total']} ({row['pass_rate']}%)",
+                f"{row['weighted_score']}%",
+                blocking,
+                f"{row['risk_tier']} ({'declared' if row['tier_basis'] == 'declared' else 'keyword screen'})",
+            ])
+        doc.table(["Profile", "System", "Evidence coverage", "Weighted", "Blocking gaps", "Indicative tier"], rows)
+    if report["errors"]:
+        doc.heading("Errors")
+        doc.bullets([one_line(row["error"]) for row in report["errors"]])
+    doc.disclaimer()
+    return doc.render()
 
 
-def parse_args():
-    """Parse command line arguments."""
-    parser = argparse.ArgumentParser(
-        description="Evaluate AI system profiles against governance controls",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  # Evaluate default sample profile
-  python evaluate_profile.py
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
 
-  # Evaluate a specific profile
-  python evaluate_profile.py -p my_system.json
-
-  # Output as JSON for integration
-  python evaluate_profile.py -p my_system.json -f json
-
-  # Save markdown report
-  python evaluate_profile.py -p my_system.json -o report.md -f markdown
-
-  # Only show high-severity failures
-  python evaluate_profile.py --severity high --failed-only
-
-  # Batch evaluate all profiles in a directory
-  python evaluate_profile.py --batch ./profiles/
-"""
-    )
-
-    parser.add_argument(
-        "-p", "--profile",
-        type=Path,
-        help="Path to system profile JSON (default: sample_system_profile.json)"
-    )
-    parser.add_argument(
-        "-c", "--controls",
-        type=Path,
-        help="Path to controls YAML (default: controls/controls.yaml)"
-    )
-    parser.add_argument(
-        "-o", "--output",
-        type=Path,
-        help="Output file path (optional)"
-    )
-    parser.add_argument(
-        "-f", "--format",
-        choices=["table", "markdown", "json"],
-        default="table",
-        help="Output format (default: table)"
-    )
-    parser.add_argument(
-        "--severity",
-        choices=["low", "medium", "high", "critical"],
-        help="Filter by minimum severity level"
-    )
-    parser.add_argument(
-        "--failed-only",
-        action="store_true",
-        help="Only show failed controls"
-    )
-    parser.add_argument(
-        "--batch",
-        type=Path,
-        help="Directory containing JSON profiles for batch evaluation"
-    )
-    parser.add_argument(
-        "-q", "--quiet",
-        action="store_true",
-        help="Suppress console output (useful with --output)"
-    )
-
-    return parser.parse_args()
+def add_arguments(parser: argparse.ArgumentParser) -> None:
+    """Arguments shared by "main.py evaluate" and this script."""
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("-p", "--profile", metavar="PATH",
+                        help="system profile JSON (default: src/sample_system_profile.json)")
+    source.add_argument("--batch", metavar="DIR",
+                        help="evaluate every *.json profile in DIR and print a summary")
+    parser.add_argument("-c", "--controls", metavar="PATH",
+                        help="controls catalog YAML (default: controls/controls.yaml)")
+    add_common_output_args(parser)
+    parser.add_argument("--severity", choices=SEVERITIES,
+                        help="display only controls of this severity or above (does not change scores)")
+    parser.add_argument("--failed-only", action="store_true",
+                        help="display only failed controls (does not change scores)")
+    parser.add_argument("--fail-on", choices=FAIL_ON_CHOICES, default=DEFAULT_FAIL_ON,
+                        help="failed controls at or above this severity are blocking gaps and give exit code 1 "
+                             "(default: high; none disables the gate)")
 
 
-def main():
-    args = parse_args()
-    script_dir = Path(__file__).parent
+def generate(args: argparse.Namespace) -> Outcome:
+    """Build the document for the given arguments without writing it."""
+    fmt = resolve_format(args.format, args.output)
+    catalog = load_catalog(args.controls)
+    generated_at = utc_now_iso()
+    messages: List[str] = []
 
-    # Determine controls path
-    if args.controls:
-        controls_path = args.controls
-    else:
-        controls_path = script_dir.parent / "controls" / "controls.yaml"
-
-    if not controls_path.exists():
-        print(f"ERROR: Controls file not found at {controls_path}")
-        sys.exit(1)
-
-    with open(controls_path) as f:
-        controls_data = yaml.safe_load(f)
-    controls = controls_data.get("controls", [])
-
-    # Batch mode
     if args.batch:
-        if not args.batch.exists() or not args.batch.is_dir():
-            print(f"ERROR: Batch directory not found: {args.batch}")
-            sys.exit(1)
+        report = evaluate_batch(args.batch, catalog, args.fail_on, generated_at)
+        document = render_json(report) if fmt == "json" else render_batch_text(report, fmt)
+        code = batch_exit_code(report)
+        warnings = [row["error"] for row in report["errors"]]
+        if not report["batch_results"]:
+            warnings.append(f"no JSON profiles found in {args.batch}")
+        if args.severity or args.failed_only:
+            messages.append("note: --severity and --failed-only do not change batch results")
+        flagged = [r["profile"] for r in report["batch_results"] if r.get("risk_tier") == "unacceptable"]
+        if flagged:
+            warnings.append("possible prohibited practice (indicative tier unacceptable): " + ", ".join(flagged))
+        return Outcome(document, fmt, code, messages, warnings)
 
-        exit_code = evaluate_batch(
-            args.batch,
-            controls,
-            args.format,
-            args.severity,
-            args.failed_only,
-            args.quiet
-        )
-        sys.exit(exit_code)
-
-    # Single profile mode
-    if args.profile:
-        profile_path = args.profile
+    profile_path = Path(args.profile) if args.profile else DEFAULT_PROFILE
+    profile, sha = load_profile_with_hash(profile_path)
+    results = evaluate_controls(catalog["controls"], profile)
+    scores = calculate_scores(results, args.fail_on)
+    report = build_report(catalog, profile, profile_path, sha, results, scores, generated_at,
+                          args.severity, args.failed_only)
+    document = render(report, fmt)
+    if scores["blocking_failures"]:
+        messages.append(f"{scores['status_label']} (severity {args.fail_on} or above): "
+                        + ", ".join(scores["blocking_controls"]))
+        code = EXIT_POLICY
     else:
-        profile_path = script_dir / "sample_system_profile.json"
+        code = EXIT_OK
+    return Outcome(document, fmt, code, messages)
 
-    if not profile_path.exists():
-        print(f"ERROR: Profile not found at {profile_path}")
-        sys.exit(1)
 
-    scores, exit_code = evaluate_single_profile(
-        profile_path,
-        controls,
-        args.format,
-        args.output,
-        args.severity,
-        args.failed_only,
-        args.quiet
+def run(args: argparse.Namespace) -> int:
+    return finish(generate(args), args.output, args.quiet)
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    return standalone_main(
+        "Evaluate an AI system profile against the governance control catalog.",
+        add_arguments, run, argv,
+        epilog="""Examples:
+  python src/evaluate_profile.py
+  python src/evaluate_profile.py -p my_system.json -f json
+  python src/evaluate_profile.py -p my_system.json -o report.md
+  python src/evaluate_profile.py --severity high --failed-only
+  python src/evaluate_profile.py --batch examples/profiles -f json -o batch.json""",
     )
-
-    if exit_code > 0 and not args.quiet:
-        high_failures = scores["by_severity"].get("high", {}).get("failed", 0)
-        print(f"\nWARNING: {high_failures} high-severity control(s) failed")
-
-    sys.exit(exit_code)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

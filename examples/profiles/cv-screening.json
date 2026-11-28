@@ -1,0 +1,103 @@
+{
+  "system_name": "Talent Screen",
+  "system_description": "Ranks job applicants for recruiters by screening CVs against role requirements",
+  "intended_purpose": "Produce a ranked shortlist of applicants for each open role. Recruiters review every shortlist and make all hiring decisions.",
+  "deployment_date": "2026-09-01",
+  "risk_tier": "high",
+  "risk_tier_rationale": "Annex III point 4(a): used for recruitment and selection of natural persons, in particular to filter applications and evaluate candidates.",
+
+  "owner": "Head of Talent Acquisition",
+
+  "data_inventory": [
+    "cv_documents",
+    "job_requisitions",
+    "recruiter_shortlist_decisions",
+    {"name": "candidate_contact_details", "category": "personal data"}
+  ],
+
+  "logging": {
+    "enabled": true,
+    "retention_days": 365,
+    "includes_model_inputs": true,
+    "includes_model_outputs": true
+  },
+
+  "change_control": {
+    "exists": true,
+    "approver_role": "HR Technology Change Board",
+    "requires_testing": true,
+    "rollback_procedure": true
+  },
+
+  "ir_playbook": {
+    "exists": true,
+    "escalation_path": ["On-call engineer", "HR Technology Lead", "Data Protection Officer"],
+    "regulator_reporting_step": true,
+    "last_drill": "2026-06-15"
+  },
+
+  "vendor_review": {
+    "exists": false,
+    "vendors_assessed": [],
+    "comment": "The CV parsing API provider has not been assessed yet."
+  },
+
+  "access_control": {
+    "exists": true,
+    "rbac": true,
+    "mfa_admin": true,
+    "roles_defined": ["recruiter", "hiring_manager", "hr_admin", "model_operator"],
+    "last_review": "2026-10-01"
+  },
+
+  "retention": {
+    "exists": true,
+    "categories": {
+      "cv_documents": "6 months after the role is filled",
+      "recruiter_shortlist_decisions": "2 years",
+      "system_logs": "12 months"
+    }
+  },
+
+  "monitoring": {
+    "enabled": true,
+    "alerts": ["ranking_score_drift", "parsing_error_spike", "shortlist_volume_anomaly"]
+  },
+
+  "transparency": {
+    "exists": true,
+    "user_informed_of_ai": true,
+    "notice_url": "https://careers.example.com/how-we-use-ai",
+    "limitations_documented": true
+  },
+
+  "model_card": {
+    "exists": true,
+    "location": "https://internal.example.com/docs/talent-screen-model-card",
+    "last_updated": "2026-08-20",
+    "includes_limitations": true,
+    "includes_performance_metrics": true
+  },
+
+  "data_provenance": {
+    "documented": true,
+    "sources": [
+      {"name": "Historical applications 2021-2025", "licence": "Internal data", "lawful_basis": "Legitimate interests (GDPR Art. 6(1)(f))"},
+      {"name": "Occupational skills taxonomy", "licence": "CC-BY-4.0", "lawful_basis": "No personal data"}
+    ]
+  },
+
+  "fairness_eval": {
+    "conducted": false,
+    "last_evaluation": "",
+    "metrics_measured": [],
+    "protected_attributes": [],
+    "findings_documented": false
+  },
+
+  "human_oversight": {
+    "exists": true,
+    "mechanism": "A recruiter reviews every shortlist and can add, remove or reorder candidates before anyone is contacted.",
+    "reviewer_role": "Recruiter"
+  }
+}

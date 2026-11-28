@@ -1,0 +1,102 @@
+{
+  "system_name": "Help Desk Assistant",
+  "system_description": "Customer service chatbot built on a large language model that answers billing questions",
+  "intended_purpose": "Answer customers' questions about invoices and payments in the web help centre, and hand the conversation to a human agent on request.",
+  "deployment_date": "2026-05-04",
+
+  "owner": "Customer Support Operations Manager",
+
+  "data_inventory": [
+    "chat_transcripts",
+    "billing_records",
+    "help_centre_articles"
+  ],
+
+  "logging": {
+    "enabled": true,
+    "retention_days": 90,
+    "includes_model_inputs": true,
+    "includes_model_outputs": true
+  },
+
+  "change_control": {
+    "exists": true,
+    "approver_role": "Support Platform Owner",
+    "requires_testing": true,
+    "rollback_procedure": true
+  },
+
+  "ir_playbook": {
+    "exists": true,
+    "escalation_path": ["Support duty manager", "Platform on-call engineer", "Head of Support"],
+    "regulator_reporting_step": false,
+    "last_drill": "2026-03-10"
+  },
+
+  "vendor_review": {
+    "exists": true,
+    "vendors_assessed": ["LLM API provider", "Help centre platform"]
+  },
+
+  "access_control": {
+    "exists": true,
+    "rbac": true,
+    "mfa_admin": true,
+    "roles_defined": ["support_agent", "content_editor", "platform_admin"],
+    "last_review": "2026-09-15"
+  },
+
+  "retention": {
+    "exists": true,
+    "categories": {
+      "chat_transcripts": "90 days",
+      "billing_records": "Per finance retention schedule"
+    }
+  },
+
+  "monitoring": {
+    "enabled": true,
+    "alerts": ["error_rate_spike", "handover_rate_spike", "latency_spike"]
+  },
+
+  "transparency": {
+    "exists": true,
+    "user_informed_of_ai": true,
+    "notice_url": "https://help.example.com/about-the-assistant",
+    "limitations_documented": true
+  },
+
+  "model_card": {
+    "exists": true,
+    "location": "https://internal.example.com/docs/help-desk-assistant-system-card",
+    "last_updated": "2026-04-28",
+    "includes_limitations": true,
+    "includes_performance_metrics": true
+  },
+
+  "data_provenance": {
+    "documented": false,
+    "sources": [],
+    "comment": "The LLM provider's training data is not documented; retrieval sources are listed in data_inventory."
+  },
+
+  "fairness_eval": {
+    "conducted": true,
+    "last_evaluation": "2026-04-20",
+    "metrics_measured": ["answer_accuracy_by_language"],
+    "protected_attributes": ["preferred_language"],
+    "findings_documented": true
+  },
+
+  "human_oversight": {
+    "exists": true,
+    "mechanism": "Customers can ask for a human agent at any time; agents review a weekly sample of conversations.",
+    "reviewer_role": "Support Team Lead"
+  },
+
+  "output_monitoring": {
+    "enabled": false,
+    "sample_rate": 0,
+    "review_frequency": ""
+  }
+}

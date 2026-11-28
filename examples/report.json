@@ -1,0 +1,883 @@
+{
+  "metadata": {
+    "tool": "ai-governance-controls",
+    "tool_version": "1.1.0",
+    "generated_at": "2026-11-28T00:00:00Z",
+    "catalog_version": "1.1.0",
+    "catalog_last_updated": "2026-11-28",
+    "eu_ai_act_baseline": "Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28",
+    "catalog_file": "controls/controls.yaml",
+    "catalog_sha256": "63944e479291756ccd860ccad5f2c12e049e641f9594adfac0782ad5266d62f2",
+    "profile_file": "src/sample_system_profile.json",
+    "profile_sha256": "a9e09fa83ad4b95b68336142272d8fdebf6266cf3d21e27214a419e002e4c6b9",
+    "system_name": "Acme Risk Triage",
+    "system_description": "ML-powered ticket routing and priority classification for customer support",
+    "disclaimer": "Self-assessment aid only. Results reflect what the supplied profile states; nothing is verified. Not legal advice, and not a conformity assessment under Regulation (EU) 2024/1689."
+  },
+  "summary": {
+    "evidence_coverage": 93.3,
+    "passed": 14,
+    "total": 15,
+    "weighted_score": 94.7,
+    "fail_on": "high",
+    "blocking_failures": 0,
+    "blocking_controls": [],
+    "status": "no_blocking_gaps",
+    "status_label": "No blocking gaps",
+    "indicative_tier": "minimal",
+    "tier_basis": "declared",
+    "recommendation": "No blocking gaps in this self-assessment. Review again when the system changes."
+  },
+  "evaluation": {
+    "summary": {
+      "total": 15,
+      "passed": 14,
+      "failed": 1,
+      "pass_rate": 93.3,
+      "weighted_score": 94.7,
+      "by_severity": {
+        "high": {
+          "total": 9,
+          "passed": 9,
+          "failed": 0
+        },
+        "medium": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1
+        },
+        "low": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        }
+      },
+      "fail_on": "high",
+      "blocking_failures": 0,
+      "blocking_controls": [],
+      "failed_controls": [
+        "GOV-06"
+      ],
+      "status": "no_blocking_gaps",
+      "status_label": "No blocking gaps"
+    },
+    "controls": [
+      {
+        "id": "GOV-01",
+        "title": "System owner assigned",
+        "requirement": "A named accountable owner exists for the system.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.owner",
+        "evidence_path": "owner",
+        "evidence_value": "Program Manager, Trust Ops",
+        "nist_ai_rmf": [
+          "GOVERN 2.1",
+          "GOVERN 2.3"
+        ],
+        "nist_ai_rmf_note": "GOVERN 2.3 applies where the owner is a member of executive leadership.",
+        "eu_ai_act": [
+          {
+            "ref": "17(1)(m)",
+            "title": "Quality management system",
+            "note": "accountability framework setting out the responsibilities of management and other staff (providers of high-risk systems)",
+            "display": "Art. 17(1)(m) Quality management system (accountability framework setting out the responsibilities of management and other staff (providers of high-risk systems))"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Name one accountable owner, a person or role with authority over the system's design, deployment and retirement",
+            "Record the owner's name, role and contact route, and name a deputy",
+            "Document the owner's responsibilities and escalation lines alongside the other AI risk roles",
+            "Review the assignment when the owner changes role or the system changes materially"
+          ],
+          "typical_evidence": [
+            "Responsibility assignment (RACI) for the system",
+            "System ownership record",
+            "Org chart excerpt"
+          ]
+        }
+      },
+      {
+        "id": "GOV-02",
+        "title": "Data inventory exists",
+        "requirement": "System maintains an inventory of data types processed.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.data_inventory",
+        "evidence_path": "data_inventory",
+        "evidence_value": [
+          "support_tickets",
+          "account_metadata",
+          "interaction_history",
+          "model_predictions"
+        ],
+        "nist_ai_rmf": [
+          "GOVERN 1.6",
+          "MAP 2.3",
+          "MEASURE 2.10"
+        ],
+        "nist_ai_rmf_note": "Partial: AI RMF 1.0 has no data-inventory outcome. GOVERN 1.6 inventories AI systems, MAP 2.3 covers data collection and selection, MEASURE 2.10 covers privacy risk.",
+        "eu_ai_act": [
+          {
+            "ref": "10",
+            "title": "Data and data governance",
+            "note": null,
+            "display": "Art. 10 Data and data governance"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "List every data source the system uses, including training, validation, test and production input data",
+            "Record data types, schemas and sensitivity, including personal and special-category data",
+            "Map data flows from source to model to output and to downstream systems",
+            "Update the inventory whenever a source is added or changed"
+          ],
+          "typical_evidence": [
+            "Data inventory",
+            "Data flow diagram",
+            "Data dictionary"
+          ]
+        }
+      },
+      {
+        "id": "GOV-03",
+        "title": "Logging enabled",
+        "requirement": "System events, including risk-relevant events and model inputs and outputs or references to them, are logged and kept for a defined period.",
+        "severity": "medium",
+        "weight": 2,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.logging",
+        "evidence_path": "logging",
+        "evidence_value": {
+          "enabled": true,
+          "retention_days": 180,
+          "includes_model_inputs": true,
+          "includes_model_outputs": true
+        },
+        "nist_ai_rmf": [
+          "MEASURE 2.4",
+          "MEASURE 2.7",
+          "MEASURE 2.8"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "12",
+            "title": "Record-keeping",
+            "note": null,
+            "display": "Art. 12 Record-keeping"
+          },
+          {
+            "ref": "19(1)",
+            "title": "Automatically generated logs",
+            "note": "providers of high-risk systems keep logs for at least six months",
+            "display": "Art. 19(1) Automatically generated logs (providers of high-risk systems keep logs for at least six months)"
+          },
+          {
+            "ref": "26(6)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers keep logs for at least six months",
+            "display": "Art. 26(6) Obligations of deployers of high-risk AI systems (deployers keep logs for at least six months)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Log the events Art. 12(2) points to: events that may indicate a risk or a substantial modification, data needed for post-market monitoring, and data deployers need to monitor operation",
+            "Record the model version, a timestamp, and the inputs and outputs or references to them; keep personal data in logs to the minimum needed",
+            "For high-risk systems keep automatically generated logs for at least six months (Art. 19(1) for providers, Art. 26(6) for deployers), unless applicable Union or national law, in particular data protection law, provides otherwise",
+            "Protect logs against tampering and restrict who can read them"
+          ],
+          "typical_evidence": [
+            "Logging specification",
+            "Log retention setting",
+            "Sample log record"
+          ]
+        }
+      },
+      {
+        "id": "GOV-04",
+        "title": "Model change control",
+        "requirement": "Model updates require documented review/approval.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.change_control",
+        "evidence_path": "change_control",
+        "evidence_value": {
+          "exists": true,
+          "approver_role": "Risk Committee",
+          "requires_testing": true,
+          "rollback_procedure": true
+        },
+        "nist_ai_rmf": [
+          "GOVERN 1.4",
+          "MANAGE 4.1",
+          "MANAGE 4.2"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "17(1)(a)",
+            "title": "Quality management system",
+            "note": "procedures for the management of modifications to the high-risk system",
+            "display": "Art. 17(1)(a) Quality management system (procedures for the management of modifications to the high-risk system)"
+          },
+          {
+            "ref": "43(4)",
+            "title": "Conformity assessment",
+            "note": "a new conformity assessment after a substantial modification",
+            "display": "Art. 43(4) Conformity assessment (a new conformity assessment after a substantial modification)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Define an approval process for model and data changes, with named approvers",
+            "Require testing and peer review before a change is released",
+            "Document how to roll back a change",
+            "Keep a version history with the reason for each change, and record whether a change is a substantial modification that needs a new conformity assessment (Art. 43(4))"
+          ],
+          "typical_evidence": [
+            "Change control procedure",
+            "Approval records",
+            "Version history"
+          ]
+        }
+      },
+      {
+        "id": "GOV-05",
+        "title": "Incident response playbook",
+        "requirement": "A playbook exists with roles, an escalation path and a step for reporting serious incidents to the relevant authority.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.ir_playbook",
+        "evidence_path": "ir_playbook",
+        "evidence_value": {
+          "exists": true,
+          "pager_rotation": true,
+          "escalation_path": [
+            "On-call Engineer",
+            "Trust Ops Lead",
+            "CISO"
+          ],
+          "last_drill": "2024-09-01"
+        },
+        "nist_ai_rmf": [
+          "MANAGE 2.3",
+          "MANAGE 4.1",
+          "MANAGE 4.3"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "73",
+            "title": "Reporting of serious incidents",
+            "note": null,
+            "display": "Art. 73 Reporting of serious incidents"
+          },
+          {
+            "ref": "26(5)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers inform the provider, then the importer or distributor and the market surveillance authority",
+            "display": "Art. 26(5) Obligations of deployers of high-risk AI systems (deployers inform the provider, then the importer or distributor and the market surveillance authority)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Write an incident response playbook for AI failures, with roles, on-call responsibilities and an escalation path",
+            "Add a regulator-reporting step. For high-risk systems, Art. 73 requires a report to the market surveillance authority immediately once a causal link is established or reasonably likely, and in any event within 15 days of becoming aware; within 2 days for a widespread infringement or a serious disruption of critical infrastructure; within 10 days after a death",
+            "Include model rollback, fallback and communication to affected users",
+            "Test the playbook at least once a year, for example with a tabletop exercise"
+          ],
+          "typical_evidence": [
+            "Incident response playbook",
+            "Escalation matrix",
+            "Tabletop exercise record"
+          ]
+        }
+      },
+      {
+        "id": "GOV-06",
+        "title": "Vendor due diligence",
+        "requirement": "Vendors have documented security + privacy review.",
+        "severity": "medium",
+        "weight": 2,
+        "passed": false,
+        "blocking": false,
+        "evidence": "system_profile.vendor_review",
+        "evidence_path": "vendor_review",
+        "evidence_value": {
+          "exists": false
+        },
+        "nist_ai_rmf": [
+          "GOVERN 6.1",
+          "MAP 4.1",
+          "MANAGE 3.1"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "25(4)",
+            "title": "Responsibilities along the AI value chain",
+            "note": "written agreement with suppliers of tools, services, components or processes used in a high-risk system",
+            "display": "Art. 25(4) Responsibilities along the AI value chain (written agreement with suppliers of tools, services, components or processes used in a high-risk system)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Assess each vendor of models, data, tools or services with a questionnaire covering security, privacy and AI-specific risks",
+            "Review the vendor's security certifications or audit reports, for example SOC 2 or ISO/IEC 27001",
+            "Put data processing terms in place where the vendor processes personal data; for high-risk systems, agree in writing the information, capabilities and technical access the supplier provides (Art. 25(4))",
+            "Reassess vendors at least once a year and whenever the service changes"
+          ],
+          "typical_evidence": [
+            "Vendor assessment",
+            "Security questionnaire responses",
+            "Signed supplier and data processing agreements"
+          ]
+        }
+      },
+      {
+        "id": "GOV-07",
+        "title": "Access control",
+        "requirement": "Role-based access and least privilege for admin functions.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.access_control",
+        "evidence_path": "access_control",
+        "evidence_value": {
+          "rbac": true,
+          "mfa_admin": true,
+          "roles_defined": [
+            "viewer",
+            "operator",
+            "admin",
+            "model_deployer"
+          ]
+        },
+        "nist_ai_rmf": [
+          "MEASURE 2.7"
+        ],
+        "nist_ai_rmf_note": "Partial: AI RMF 1.0 has no access-control outcome. MEASURE 2.7 covers security and resilience; see NIST SP 800-53 controls AC-2 and AC-6 for access control itself.",
+        "eu_ai_act": [
+          {
+            "ref": "15(5)",
+            "title": "Accuracy, robustness and cybersecurity",
+            "note": "resilience against attempts by unauthorised third parties to alter use, outputs or performance",
+            "display": "Art. 15(5) Accuracy, robustness and cybersecurity (resilience against attempts by unauthorised third parties to alter use, outputs or performance)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Use role-based access control for the system, its models and its data",
+            "Give administrative functions to the fewest people who need them",
+            "Require multi-factor authentication for privileged access",
+            "Review access rights every quarter and remove what is no longer needed"
+          ],
+          "typical_evidence": [
+            "Access control policy",
+            "Access matrix",
+            "Access review records"
+          ]
+        }
+      },
+      {
+        "id": "GOV-08",
+        "title": "Data retention defined",
+        "requirement": "Retention periods exist for all stored data categories.",
+        "severity": "medium",
+        "weight": 2,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.retention",
+        "evidence_path": "retention",
+        "evidence_value": {
+          "support_tickets_days": 365,
+          "account_metadata_days": 730,
+          "model_predictions_days": 90
+        },
+        "nist_ai_rmf": [
+          "GOVERN 1.1",
+          "GOVERN 1.7",
+          "MAP 4.1"
+        ],
+        "nist_ai_rmf_note": "Partial: AI RMF 1.0 has no data-retention outcome. Data protection law also governs retention of personal data.",
+        "eu_ai_act": [
+          {
+            "ref": "17(1)(f)",
+            "title": "Quality management system",
+            "note": "data management procedures, including data retention",
+            "display": "Art. 17(1)(f) Quality management system (data management procedures, including data retention)"
+          },
+          {
+            "ref": "18",
+            "title": "Documentation keeping",
+            "note": "technical documentation kept for 10 years",
+            "display": "Art. 18 Documentation keeping (technical documentation kept for 10 years)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Set a retention period for each data category, based on legal requirements and the purpose of processing",
+            "Respect minimum periods: at least six months for automatically generated logs of high-risk systems (Art. 19(1), Art. 26(6)) and 10 years for technical documentation (Art. 18)",
+            "Automate deletion or archiving only after those minimum periods, and record what was deleted",
+            "Publish a retention schedule and review it once a year"
+          ],
+          "typical_evidence": [
+            "Retention schedule",
+            "Retention policy",
+            "Deletion records"
+          ]
+        }
+      },
+      {
+        "id": "GOV-09",
+        "title": "Monitoring & alerting",
+        "requirement": "Alerts exist for abnormal patterns and failures.",
+        "severity": "medium",
+        "weight": 2,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.monitoring",
+        "evidence_path": "monitoring",
+        "evidence_value": {
+          "alerts": [
+            "error_rate_spike",
+            "latency_spike",
+            "prediction_drift",
+            "fairness_metric_deviation"
+          ]
+        },
+        "nist_ai_rmf": [
+          "MEASURE 2.4",
+          "MEASURE 3.1",
+          "MANAGE 2.2",
+          "MANAGE 4.1"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "72",
+            "title": "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems",
+            "note": null,
+            "display": "Art. 72 Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+          },
+          {
+            "ref": "26(5)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers monitor operation on the basis of the instructions for use",
+            "display": "Art. 26(5) Obligations of deployers of high-risk AI systems (deployers monitor operation on the basis of the instructions for use)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Monitor model performance and data drift in production",
+            "Alert on anomalous inputs, error spikes and threshold breaches, with a named responder",
+            "Keep a dashboard of the key model metrics",
+            "Feed findings into the post-market monitoring plan and the risk management process"
+          ],
+          "typical_evidence": [
+            "Monitoring dashboard",
+            "Alert configuration",
+            "Alert runbook"
+          ]
+        }
+      },
+      {
+        "id": "GOV-10",
+        "title": "User-facing transparency",
+        "requirement": "People are told when they are dealing with an AI system, and users are informed of key system behaviours and limits.",
+        "severity": "low",
+        "weight": 1,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.transparency",
+        "evidence_path": "transparency",
+        "evidence_value": {
+          "notice_url": "https://example.com/ai-notice",
+          "user_informed_of_ai": true,
+          "opt_out_available": false
+        },
+        "nist_ai_rmf": [
+          "MAP 2.2",
+          "MEASURE 2.8",
+          "MEASURE 3.3"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "50",
+            "title": "Transparency obligations for providers and deployers of certain AI systems",
+            "note": null,
+            "display": "Art. 50 Transparency obligations for providers and deployers of certain AI systems"
+          },
+          {
+            "ref": "26(11)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers inform people that they are subject to an Annex III high-risk system that makes or assists decisions about them",
+            "display": "Art. 26(11) Obligations of deployers of high-risk AI systems (deployers inform people that they are subject to an Annex III high-risk system that makes or assists decisions about them)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Show an AI notice in the interface itself, clearly and at the latest at the first interaction or exposure (Art. 50(5)); a clause in the terms of service alone is not enough",
+            "Mark AI-generated or manipulated content as such where Art. 50(2) or 50(4) applies",
+            "Describe the system's limitations and known failure modes in plain language for users",
+            "Give users a way to give feedback on or contest outcomes"
+          ],
+          "typical_evidence": [
+            "Screenshot or specification of the in-product AI notice",
+            "User-facing limitations notice",
+            "Feedback or contest channel"
+          ]
+        }
+      },
+      {
+        "id": "GOV-11",
+        "title": "Model documentation",
+        "requirement": "Model cards or system cards exist documenting intended use, limitations, and performance metrics.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.model_card",
+        "evidence_path": "model_card",
+        "evidence_value": {
+          "exists": true,
+          "location": "https://internal.example.com/docs/risk-triage-model-card",
+          "last_updated": "2024-06-01",
+          "includes_limitations": true,
+          "includes_performance_metrics": true
+        },
+        "nist_ai_rmf": [
+          "MAP 1.1",
+          "MAP 2.2",
+          "MEASURE 2.1",
+          "MEASURE 2.9"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "11",
+            "title": "Technical documentation",
+            "note": null,
+            "display": "Art. 11 Technical documentation"
+          },
+          {
+            "ref": "Annex IV",
+            "title": "Technical documentation referred to in Article 11(1)",
+            "note": null,
+            "display": "Annex IV Technical documentation referred to in Article 11(1)"
+          },
+          {
+            "ref": "13",
+            "title": "Transparency and provision of information to deployers",
+            "note": "partial: instructions for use covering capabilities and limitations",
+            "display": "Art. 13 Transparency and provision of information to deployers (partial: instructions for use covering capabilities and limitations)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Write a model or system card covering intended purpose, out-of-scope uses and known limitations",
+            "Document training data characteristics and known biases",
+            "Report performance metrics, including for relevant subgroups",
+            "Update the documentation with every model version"
+          ],
+          "typical_evidence": [
+            "Model or system card",
+            "Performance report",
+            "Limitations statement"
+          ]
+        }
+      },
+      {
+        "id": "GOV-12",
+        "title": "Training data provenance",
+        "requirement": "Training data sources are documented with their licence or copyright status and, for personal data, the lawful basis for processing.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.data_provenance",
+        "evidence_path": "data_provenance",
+        "evidence_value": {
+          "documented": true,
+          "sources": [
+            {
+              "name": "Historical support tickets",
+              "consent_basis": "Legitimate interest",
+              "license": "Internal data"
+            },
+            {
+              "name": "Public benchmark dataset",
+              "consent_basis": "Public domain",
+              "license": "CC-BY-4.0"
+            }
+          ],
+          "pii_handling": "Pseudonymized before training"
+        },
+        "nist_ai_rmf": [
+          "GOVERN 6.1",
+          "MAP 2.3",
+          "MAP 4.1"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "10(2)(b)",
+            "title": "Data and data governance",
+            "note": "data collection processes and the origin of data",
+            "display": "Art. 10(2)(b) Data and data governance (data collection processes and the origin of data)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "List every training, validation and test data source with a URL or internal reference",
+            "Record the licence or copyright status of each source and any use restrictions",
+            "For personal data, record the lawful basis for processing under the GDPR; consent is only one of several possible bases",
+            "Keep lineage from source to dataset version to model version"
+          ],
+          "typical_evidence": [
+            "Data provenance log",
+            "Licence inventory",
+            "Record of the lawful basis for personal data"
+          ]
+        }
+      },
+      {
+        "id": "GOV-13",
+        "title": "Bias and fairness testing",
+        "requirement": "Demographic performance disparities are measured and documented pre-deployment.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.fairness_eval",
+        "evidence_path": "fairness_eval",
+        "evidence_value": {
+          "conducted": true,
+          "last_evaluation": "2024-05-15",
+          "metrics_measured": [
+            "demographic_parity",
+            "equalized_odds"
+          ],
+          "protected_attributes": [
+            "account_region",
+            "account_tier"
+          ],
+          "findings_documented": true,
+          "remediation_applied": true
+        },
+        "nist_ai_rmf": [
+          "MEASURE 2.11"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "10(2)(f)",
+            "title": "Data and data governance",
+            "note": "examination of possible biases",
+            "display": "Art. 10(2)(f) Data and data governance (examination of possible biases)"
+          },
+          {
+            "ref": "10(2)(g)",
+            "title": "Data and data governance",
+            "note": "measures to detect, prevent and mitigate biases",
+            "display": "Art. 10(2)(g) Data and data governance (measures to detect, prevent and mitigate biases)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Decide which groups to evaluate, based on the system's context and the people it affects",
+            "If you need special-category personal data to detect bias, apply the safeguards in Art. 10(5) of the AI Act and the GDPR before you collect or use it",
+            "Measure performance separately for each group and compare disparities with thresholds set in advance",
+            "Document mitigation steps and test again after changes"
+          ],
+          "typical_evidence": [
+            "Fairness evaluation report",
+            "Disaggregated metrics",
+            "Bias mitigation plan"
+          ]
+        }
+      },
+      {
+        "id": "GOV-14",
+        "title": "Human oversight mechanism",
+        "requirement": "High-risk decisions have a defined human review pathway.",
+        "severity": "high",
+        "weight": 3,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.human_oversight",
+        "evidence_path": "human_oversight",
+        "evidence_value": {
+          "exists": true,
+          "mechanism": "High-priority predictions require human review",
+          "threshold": "confidence < 0.85 OR escalation_flag = true",
+          "reviewer_role": "Trust Ops Analyst"
+        },
+        "nist_ai_rmf": [
+          "GOVERN 3.2",
+          "MAP 3.5",
+          "MANAGE 4.1"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "14",
+            "title": "Human oversight",
+            "note": null,
+            "display": "Art. 14 Human oversight"
+          },
+          {
+            "ref": "26(2)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers assign human oversight to people with the necessary competence, training and authority",
+            "display": "Art. 26(2) Obligations of deployers of high-risk AI systems (deployers assign human oversight to people with the necessary competence, training and authority)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Define which decisions need human review and who reviews them",
+            "Give reviewers what they need to understand the system's capabilities and limits, interpret its outputs correctly and stay alert to automation bias (Art. 14(4))",
+            "Make sure reviewers can disregard, override or reverse an output and can stop the system (Art. 14(4)(d) and (e))",
+            "Log overrides and review them for patterns"
+          ],
+          "typical_evidence": [
+            "Human oversight procedure",
+            "Reviewer training record",
+            "Override log"
+          ]
+        }
+      },
+      {
+        "id": "GOV-15",
+        "title": "Output monitoring",
+        "requirement": "System outputs are sampled and reviewed for harmful or off-policy content.",
+        "severity": "medium",
+        "weight": 2,
+        "passed": true,
+        "blocking": false,
+        "evidence": "system_profile.output_monitoring",
+        "evidence_path": "output_monitoring",
+        "evidence_value": {
+          "enabled": true,
+          "sample_rate": 0.05,
+          "review_frequency": "weekly",
+          "escalation_criteria": [
+            "offensive_content",
+            "pii_leakage",
+            "policy_violation"
+          ]
+        },
+        "nist_ai_rmf": [
+          "MEASURE 2.4",
+          "MEASURE 2.6",
+          "MEASURE 3.1",
+          "MANAGE 2.2"
+        ],
+        "nist_ai_rmf_note": null,
+        "eu_ai_act": [
+          {
+            "ref": "72",
+            "title": "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems",
+            "note": null,
+            "display": "Art. 72 Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"
+          },
+          {
+            "ref": "26(5)",
+            "title": "Obligations of deployers of high-risk AI systems",
+            "note": "deployers monitor operation on the basis of the instructions for use",
+            "display": "Art. 26(5) Obligations of deployers of high-risk AI systems (deployers monitor operation on the basis of the instructions for use)"
+          }
+        ],
+        "remediation": {
+          "steps": [
+            "Sample outputs on a fixed schedule and review them",
+            "Define what counts as harmful or off-policy output for this system",
+            "Use automated filters where they work, and route flagged outputs to a reviewer",
+            "Record review results and feed them into monitoring and incident response"
+          ],
+          "typical_evidence": [
+            "Output review procedure",
+            "Sampling method",
+            "Review records"
+          ]
+        }
+      }
+    ],
+    "nist_text": {
+      "GOVERN 2.1": "Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization.",
+      "GOVERN 2.3": "Executive leadership of the organization takes responsibility for decisions about risks associated with AI system development and deployment.",
+      "GOVERN 1.6": "Mechanisms are in place to inventory AI systems and are resourced according to organizational risk priorities.",
+      "MAP 2.3": "Scientific integrity and TEVV considerations are identified and documented, including those related to experimental design, data collection and selection (e.g., availability, representativeness, suitability), system trustworthiness, and construct validation.",
+      "MEASURE 2.10": "Privacy risk of the AI system - as identified in the MAP function - is examined and documented.",
+      "MEASURE 2.4": "The functionality and behavior of the AI system and its components - as identified in the MAP function - are monitored when in production.",
+      "MEASURE 2.7": "AI system security and resilience - as identified in the MAP function - are evaluated and documented.",
+      "MEASURE 2.8": "Risks associated with transparency and accountability - as identified in the MAP function - are examined and documented.",
+      "GOVERN 1.4": "The risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities.",
+      "MANAGE 4.1": "Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.",
+      "MANAGE 4.2": "Measurable activities for continual improvements are integrated into AI system updates and include regular engagement with interested parties, including relevant AI actors.",
+      "MANAGE 2.3": "Procedures are followed to respond to and recover from a previously unknown risk when it is identified.",
+      "MANAGE 4.3": "Incidents and errors are communicated to relevant AI actors, including affected communities. Processes for tracking, responding to, and recovering from incidents and errors are followed and documented.",
+      "GOVERN 6.1": "Policies and procedures are in place that address AI risks associated with third-party entities, including risks of infringement of a third-party's intellectual property or other rights.",
+      "MAP 4.1": "Approaches for mapping AI technology and legal risks of its components - including the use of third-party data or software - are in place, followed, and documented, as are risks of infringement of a third party's intellectual property or other rights.",
+      "MANAGE 3.1": "AI risks and benefits from third-party resources are regularly monitored, and risk controls are applied and documented.",
+      "GOVERN 1.1": "Legal and regulatory requirements involving AI are understood, managed, and documented.",
+      "GOVERN 1.7": "Processes and procedures are in place for decommissioning and phasing out AI systems safely and in a manner that does not increase risks or decrease the organization's trustworthiness.",
+      "MEASURE 3.1": "Approaches, personnel, and documentation are in place to regularly identify and track existing, unanticipated, and emergent AI risks based on factors such as intended and actual performance in deployed contexts.",
+      "MANAGE 2.2": "Mechanisms are in place and applied to sustain the value of deployed AI systems.",
+      "MAP 2.2": "Information about the AI system's knowledge limits and how system output may be utilized and overseen by humans is documented. Documentation provides sufficient information to assist relevant AI actors when making decisions and taking subsequent actions.",
+      "MEASURE 3.3": "Feedback processes for end users and impacted communities to report problems and appeal system outcomes are established and integrated into AI system evaluation metrics.",
+      "MAP 1.1": "Intended purposes, potentially beneficial uses, context-specific laws, norms and expectations, and prospective settings in which the AI system will be deployed are understood and documented. Considerations include: the specific set or types of users along with their expectations; potential positive and negative impacts of system uses to individuals, communities, organizations, society, and the planet; assumptions and related limitations about AI system purposes, uses, and risks across the development or product AI lifecycle; and related TEVV and system metrics.",
+      "MEASURE 2.1": "Test sets, metrics, and details about the tools used during TEVV are documented.",
+      "MEASURE 2.9": "The AI model is explained, validated, and documented, and AI system output is interpreted within its context - as identified in the MAP function - to inform responsible use and governance.",
+      "MEASURE 2.11": "Fairness and bias - as identified in the MAP function - are evaluated and results are documented.",
+      "GOVERN 3.2": "Policies and procedures are in place to define and differentiate roles and responsibilities for human-AI configurations and oversight of AI systems.",
+      "MAP 3.5": "Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.",
+      "MEASURE 2.6": "The AI system is evaluated regularly for safety risks - as identified in the MAP function. The AI system to be deployed is demonstrated to be safe, its residual negative risk does not exceed the risk tolerance, and it can fail safely, particularly if made to operate beyond its knowledge limits. Safety metrics reflect system reliability and robustness, real-time monitoring, and response times for AI system failures."
+    }
+  },
+  "classification": {
+    "tier": "minimal",
+    "basis": "declared",
+    "declared_tier": "minimal",
+    "screen_tier": "undetermined",
+    "indicators": [],
+    "reasons": [
+      "Declared in profile: risk_tier = minimal",
+      "Rationale: Routes and prioritises customer-support tickets for staff. Not an Annex III use case, not a product safety component, and it does not interact directly with people (Art. 50(1))."
+    ],
+    "obligations": [
+      {
+        "ref": "4",
+        "text": "AI literacy: take measures to support the AI literacy of staff and others who operate or use the system on your behalf",
+        "duty_holder": "provider and deployer",
+        "applies_from": "2025-02-02",
+        "note": null
+      },
+      {
+        "ref": "95",
+        "text": "Voluntary codes of conduct may be applied",
+        "duty_holder": "provider and deployer",
+        "applies_from": "2026-08-02",
+        "note": null
+      }
+    ],
+    "warnings": [],
+    "notes": [
+      "EU AI Act baseline: Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28."
+    ],
+    "article_evidence": []
+  }
+}
