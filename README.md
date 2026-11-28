@@ -8,6 +8,7 @@
 [![NIST AI RMF](https://img.shields.io/badge/NIST-AI%20RMF%201.0-orange.svg)](https://www.nist.gov/itl/ai-risk-management-framework)
 [![EU AI Act](https://img.shields.io/badge/EU-AI%20Act-purple.svg)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
 [![CI](https://github.com/delschlangen/ai-governance-controls/actions/workflows/ci.yml/badge.svg)](https://github.com/delschlangen/ai-governance-controls/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/github/1122571971.svg)](https://doi.org/10.5281/zenodo.24617792)
 
 **What this is.** The author's own baseline of 15 governance controls for AI systems:
 ownership, data inventory and provenance, logging, change control, incident response, vendor
@@ -640,9 +641,14 @@ If you use this toolkit in research or practice, please cite it:
   title   = {AI Governance Controls},
   year    = {2026},
   version = {1.1.0},
-  url     = {https://delschlangen.github.io/ai-governance-controls}
+  doi     = {10.5281/zenodo.24617792},
+  url     = {https://doi.org/10.5281/zenodo.24617792}
 }
 ```
+
+Each release is archived on Zenodo. The DOI above, 10.5281/zenodo.24617792, covers all
+versions and always resolves to the latest one. To cite version 1.1.0 exactly, use
+10.5281/zenodo.24617793.
 
 [CITATION.cff](CITATION.cff) has the full metadata, and GitHub's "Cite this repository" button
 reads it.

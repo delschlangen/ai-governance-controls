@@ -8,6 +8,14 @@ authors:
   - family-names: Schlangen
     given-names: Del
     orcid: "https://orcid.org/0009-0005-5116-9564"
+doi: "10.5281/zenodo.24617792"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24617792"
+    description: "Concept DOI for all versions, archived on Zenodo; resolves to the latest version"
+  - type: doi
+    value: "10.5281/zenodo.24617793"
+    description: "DOI for version 1.1.0, archived on Zenodo"
 repository-code: "https://github.com/delschlangen/ai-governance-controls"
 url: "https://delschlangen.github.io/ai-governance-controls"
 abstract: >-
