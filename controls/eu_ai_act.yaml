@@ -115,19 +115,19 @@ annex_iii_areas:
   - point: "3"
     title: "Education and vocational training"
     indicators:
-      any: ["admissions", "admission decisions", "student admission", "student admissions", "exam proctoring", "proctoring", "grading", "grade students", "learning outcomes", "student assessment", "assess students", "cheating detection", "detect cheating"]
+      any: ["student admission", "student admissions", "university admission", "university admissions", "college admission", "college admissions", "school admission", "school admissions", "exam proctoring", "proctoring", "grade students", "grading students", "exam grading", "grading exams", "essay grading", "grading essays", "learning outcomes", "student assessment", "assess students", "cheating detection", "detect cheating"]
   - point: "4"
     title: "Employment, workers' management and access to self-employment"
     indicators:
-      any: ["hiring", "recruitment", "recruiting", "job applicants", "job applicant", "job applications", "candidate screening", "screen candidates", "cv screening", "screening cvs", "resume screening", "screening resumes", "applicant tracking", "performance review", "performance reviews", "promotion decisions", "employee monitoring", "monitor employees", "workforce monitoring", "task allocation", "termination of employment", "dismissal decisions"]
+      any: ["hiring decisions", "hiring process", "recruitment", "recruiting", "job applicants", "job applicant", "job applications", "candidate screening", "screen candidates", "cv screening", "screening cvs", "resume screening", "screening resumes", "applicant tracking", "employee performance review", "employee performance reviews", "employee performance", "worker performance", "promotion decisions", "employee monitoring", "monitor employees", "workforce monitoring", "allocate tasks to workers", "allocates tasks to workers", "assign tasks to workers", "assigns tasks to workers", "task allocation for workers", "termination of employment", "dismissal decisions"]
   - point: "5"
     title: "Access to and enjoyment of essential private services and essential public services and benefits"
     indicators:
-      any: ["creditworthiness", "credit scoring", "credit score", "credit scores", "loan applicants", "loan applications", "loan approval", "lending decisions", "life insurance", "health insurance", "insurance pricing", "insurance premiums", "public benefits", "social benefits", "welfare benefits", "benefit eligibility", "emergency calls", "emergency dispatch", "emergency response", "patient triage"]
+      any: ["creditworthiness", "credit scoring", "credit score", "credit scores", "loan applicants", "loan applications", "loan approval", "lending decisions", "life insurance pricing", "health insurance pricing", "life insurance risk", "health insurance risk", "insurance risk assessment", "insurance underwriting", "insurance pricing", "insurance premiums", "public benefits", "social benefits", "welfare benefits", "benefit eligibility", "emergency calls", "emergency dispatch", "emergency first response", "emergency response services", "patient triage"]
   - point: "6"
     title: "Law enforcement, in so far as their use is permitted under relevant Union or national law"
     indicators:
-      any: ["law enforcement", "police", "policing", "criminal investigation", "criminal investigations", "polygraph", "lie detection", "lie detector", "recidivism", "reoffending", "crime analytics", "evidence reliability"]
+      any: ["law enforcement", "policing", "police investigation", "police investigations", "criminal investigation", "criminal investigations", "polygraph", "lie detection", "lie detector", "recidivism", "reoffending", "crime analytics", "evidence reliability"]
   - point: "7"
     title: "Migration, asylum and border control management, in so far as their use is permitted under relevant Union or national law"
     indicators:
@@ -135,7 +135,7 @@ annex_iii_areas:
   - point: "8"
     title: "Administration of justice and democratic processes"
     indicators:
-      any: ["judicial", "judicial authority", "court decisions", "court ruling", "court rulings", "sentencing", "parole", "dispute resolution", "election", "elections", "electoral", "voting behaviour", "voting behavior", "voter", "voters"]
+      any: ["judicial", "judicial authority", "court decisions", "court ruling", "court rulings", "sentencing", "parole", "alternative dispute resolution", "influence elections", "influencing elections", "influence the outcome of an election", "influencing the outcome of an election", "electoral", "voting behaviour", "voting behavior", "voter targeting", "target voters", "targeting voters"]
 
 # Art. 50. These duties apply on top of any high-risk obligations (Art. 50(6)).
 # Art. 50(5): the information must be given clearly and distinguishably, at the latest at the first
@@ -198,13 +198,13 @@ obligations:
       - {ref: "43", text: "Conformity assessment"}
       - {ref: "47", text: "EU declaration of conformity"}
       - {ref: "48", text: "CE marking"}
-      - {ref: "49", text: "Registration in the EU database"}
+      - {ref: "49", text: "Registration in the EU database (Annex III systems, except point 2)"}
       - {ref: "72", text: "Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems"}
       - {ref: "73", text: "Reporting of serious incidents"}
     deployer:
       - {ref: "26", text: "Obligations of deployers: use according to the instructions, assign competent human oversight, check input data, monitor operation, keep logs for at least six months, inform workers and affected people"}
-      - {ref: "27", text: "Fundamental rights impact assessment, for public bodies, private entities providing public services, and deployers of Annex III points 5(b) and 5(c) systems"}
-      - {ref: "86", text: "Right to explanation of individual decision-making"}
+      - {ref: "27", text: "Fundamental rights impact assessment (Annex III systems except point 2; deployers that are public bodies or private entities providing public services, and deployers of points 5(b) and 5(c) systems)"}
+      - {ref: "86", text: "Right to explanation of individual decision-making (decisions based on Annex III systems, except point 2)"}
 
 # Official article titles, Official Journal text of 12 July 2024. Articles marked "inserted" were added by
 # Regulation (EU) 2026/1744; their titles come from a consolidated text, not the Official Journal.

@@ -7,7 +7,7 @@
     "catalog_last_updated": "2026-11-28",
     "eu_ai_act_baseline": "Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28",
     "catalog_file": "controls/controls.yaml",
-    "catalog_sha256": "63944e479291756ccd860ccad5f2c12e049e641f9594adfac0782ad5266d62f2",
+    "catalog_sha256": "18d7a0776c33eeb97e4ea3aa227aaf1a74fa91c2f8033caaab86db7dc4bf1ffc",
     "profile_file": "examples/profiles/cv-screening.json",
     "profile_sha256": "bc4b32ab860197fa91daba95838ce2caccdbcce9b317c583702130caff020dda",
     "system_name": "Talent Screen",
@@ -38,9 +38,9 @@
         "ref": "Annex III point 4",
         "label": "Annex III point 4",
         "title": "Employment, workers' management and access to self-employment",
-        "phrase": "hiring",
+        "phrase": "hiring decisions",
         "phrases": [
-          "hiring"
+          "hiring decisions"
         ],
         "field": "intended_purpose",
         "match": "any"
@@ -50,7 +50,7 @@
       "Declared in profile: risk_tier = high",
       "Rationale: Annex III point 4(a): used for recruitment and selection of natural persons, in particular to filter applications and evaluate candidates.",
       "Keyword screen: Annex III point 4 (Employment, workers' management and access to self-employment): matched 'job applicants' in system_description",
-      "Keyword screen: Annex III point 4 (Employment, workers' management and access to self-employment): matched 'hiring' in intended_purpose"
+      "Keyword screen: Annex III point 4 (Employment, workers' management and access to self-employment): matched 'hiring decisions' in intended_purpose"
     ],
     "obligations": [
       {
@@ -153,7 +153,7 @@
       },
       {
         "ref": "49",
-        "text": "Registration in the EU database",
+        "text": "Registration in the EU database (Annex III systems, except point 2)",
         "duty_holder": "provider",
         "applies_from": "2027-12-02",
         "note": null
@@ -181,14 +181,14 @@
       },
       {
         "ref": "27",
-        "text": "Fundamental rights impact assessment, for public bodies, private entities providing public services, and deployers of Annex III points 5(b) and 5(c) systems",
+        "text": "Fundamental rights impact assessment (Annex III systems except point 2; deployers that are public bodies or private entities providing public services, and deployers of points 5(b) and 5(c) systems)",
         "duty_holder": "deployer",
         "applies_from": "2027-12-02",
         "note": null
       },
       {
         "ref": "86",
-        "text": "Right to explanation of individual decision-making",
+        "text": "Right to explanation of individual decision-making (decisions based on Annex III systems, except point 2)",
         "duty_holder": "deployer",
         "applies_from": "2027-12-02",
         "note": null

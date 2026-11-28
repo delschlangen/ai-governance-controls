@@ -1,0 +1,10 @@
+{
+  "system_name": "Float Tier",
+  "system_description": "Customer service chatbot for parcel tracking",
+  "risk_tier": 2.0,
+  "owner": 1e+20,
+  "logging": {
+    "enabled": true,
+    "retention_days": 180.0
+  }
+}

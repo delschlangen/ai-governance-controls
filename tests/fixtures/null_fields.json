@@ -1,0 +1,29 @@
+{
+  "system_name": null,
+  "system_description": 42,
+  "intended_purpose": {
+    "text": "credit scoring"
+  },
+  "risk_tier": null,
+  "owner": null,
+  "data_inventory": [
+    1,
+    null,
+    [
+      "credit scoring"
+    ],
+    {
+      "name": 7
+    },
+    {
+      "name": "credit scoring records"
+    },
+    "chat transcripts",
+    true
+  ],
+  "logging": null,
+  "change_control": "not a mapping",
+  "monitoring": [
+    "enabled"
+  ]
+}

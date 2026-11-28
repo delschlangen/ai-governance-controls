@@ -3,7 +3,7 @@
 - **System:** Acme Risk Triage
 - **Description:** ML-powered ticket routing and priority classification for customer support
 - **Profile:** src/sample_system_profile.json (sha256 a9e09fa83ad4)
-- **Catalog:** controls/controls.yaml version 1.1.0, updated 2026-11-28 (sha256 63944e479291)
+- **Catalog:** controls/controls.yaml version 1.1.0, updated 2026-11-28 (sha256 18d7a0776c33)
 - **EU AI Act baseline:** Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28
 - **Generated:** 2026-11-28T00:00:00Z by ai-governance-controls 1.1.0
 

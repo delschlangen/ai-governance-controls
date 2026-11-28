@@ -224,7 +224,7 @@ window.AIGC_CATALOG = {
    "remediation": {
     "steps": [
      "Write an incident response playbook for AI failures, with roles, on-call responsibilities and an escalation path",
-     "Add a regulator-reporting step. For high-risk systems, Art. 73 requires a report to the market surveillance authority immediately once a causal link is established or reasonably likely, and in any event within 15 days of becoming aware; within 2 days for a widespread infringement or a serious disruption of critical infrastructure; within 10 days after a death",
+     "Add a regulator-reporting step. For high-risk systems, Art. 73 requires a report to the market surveillance authority immediately once a causal link is established or reasonably likely, and in any event within 15 days of becoming aware; within 2 days for a widespread infringement or a serious and irreversible disruption of critical infrastructure; within 10 days of becoming aware where a person has died",
      "Include model rollback, fallback and communication to affected users",
      "Test the playbook at least once a year, for example with a tabletop exercise"
     ],
@@ -563,7 +563,7 @@ window.AIGC_CATALOG = {
    "remediation": {
     "steps": [
      "Decide which groups to evaluate, based on the system's context and the people it affects",
-     "If you need special-category personal data to detect bias, apply the safeguards in Art. 10(5) of the AI Act and the GDPR before you collect or use it",
+     "If you need special-category personal data to detect and correct bias, meet the conditions in Art. 4a of the AI Act (inserted by Regulation (EU) 2026/1744 in place of Art. 10(5)) and the GDPR before you collect or use it",
      "Measure performance separately for each group and compare disparities with thresholds set in advance",
      "Document mitigation steps and test again after changes"
     ],
@@ -977,14 +977,22 @@ window.AIGC_CATALOG = {
     "title": "Education and vocational training",
     "indicators": {
      "any": [
-      "admissions",
-      "admission decisions",
       "student admission",
       "student admissions",
+      "university admission",
+      "university admissions",
+      "college admission",
+      "college admissions",
+      "school admission",
+      "school admissions",
       "exam proctoring",
       "proctoring",
-      "grading",
       "grade students",
+      "grading students",
+      "exam grading",
+      "grading exams",
+      "essay grading",
+      "grading essays",
       "learning outcomes",
       "student assessment",
       "assess students",
@@ -998,7 +1006,8 @@ window.AIGC_CATALOG = {
     "title": "Employment, workers' management and access to self-employment",
     "indicators": {
      "any": [
-      "hiring",
+      "hiring decisions",
+      "hiring process",
       "recruitment",
       "recruiting",
       "job applicants",
@@ -1011,13 +1020,19 @@ window.AIGC_CATALOG = {
       "resume screening",
       "screening resumes",
       "applicant tracking",
-      "performance review",
-      "performance reviews",
+      "employee performance review",
+      "employee performance reviews",
+      "employee performance",
+      "worker performance",
       "promotion decisions",
       "employee monitoring",
       "monitor employees",
       "workforce monitoring",
-      "task allocation",
+      "allocate tasks to workers",
+      "allocates tasks to workers",
+      "assign tasks to workers",
+      "assigns tasks to workers",
+      "task allocation for workers",
       "termination of employment",
       "dismissal decisions"
      ]
@@ -1036,8 +1051,12 @@ window.AIGC_CATALOG = {
       "loan applications",
       "loan approval",
       "lending decisions",
-      "life insurance",
-      "health insurance",
+      "life insurance pricing",
+      "health insurance pricing",
+      "life insurance risk",
+      "health insurance risk",
+      "insurance risk assessment",
+      "insurance underwriting",
       "insurance pricing",
       "insurance premiums",
       "public benefits",
@@ -1046,7 +1065,8 @@ window.AIGC_CATALOG = {
       "benefit eligibility",
       "emergency calls",
       "emergency dispatch",
-      "emergency response",
+      "emergency first response",
+      "emergency response services",
       "patient triage"
      ]
     }
@@ -1057,8 +1077,9 @@ window.AIGC_CATALOG = {
     "indicators": {
      "any": [
       "law enforcement",
-      "police",
       "policing",
+      "police investigation",
+      "police investigations",
       "criminal investigation",
       "criminal investigations",
       "polygraph",
@@ -1100,14 +1121,17 @@ window.AIGC_CATALOG = {
       "court rulings",
       "sentencing",
       "parole",
-      "dispute resolution",
-      "election",
-      "elections",
+      "alternative dispute resolution",
+      "influence elections",
+      "influencing elections",
+      "influence the outcome of an election",
+      "influencing the outcome of an election",
       "electoral",
       "voting behaviour",
       "voting behavior",
-      "voter",
-      "voters"
+      "voter targeting",
+      "target voters",
+      "targeting voters"
      ]
     }
    }
@@ -1278,7 +1302,7 @@ window.AIGC_CATALOG = {
      },
      {
       "ref": "49",
-      "text": "Registration in the EU database"
+      "text": "Registration in the EU database (Annex III systems, except point 2)"
      },
      {
       "ref": "72",
@@ -1296,11 +1320,11 @@ window.AIGC_CATALOG = {
      },
      {
       "ref": "27",
-      "text": "Fundamental rights impact assessment, for public bodies, private entities providing public services, and deployers of Annex III points 5(b) and 5(c) systems"
+      "text": "Fundamental rights impact assessment (Annex III systems except point 2; deployers that are public bodies or private entities providing public services, and deployers of points 5(b) and 5(c) systems)"
      },
      {
       "ref": "86",
-      "text": "Right to explanation of individual decision-making"
+      "text": "Right to explanation of individual decision-making (decisions based on Annex III systems, except point 2)"
      }
     ]
    }

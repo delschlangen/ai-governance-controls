@@ -34,9 +34,10 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 from catalog import (  # noqa: E402
-    DEFAULT_CONTROLS, EVIDENCE_PREFIX, EXIT_OK, EXIT_POLICY, SEVERITIES, TOOL_NAME, Doc, Outcome,
-    __version__, add_common_output_args, display_path, dump_json, eu_official_title, eu_ref_base,
-    finish, load_reference_data, load_yaml_file, resolve_format, standalone_main, utc_now_iso,
+    DEFAULT_CONTROLS, DISCLAIMER, EVIDENCE_PREFIX, EXIT_OK, EXIT_POLICY, SEVERITIES, TOOL_NAME, Doc,
+    Outcome, __version__, add_common_output_args, display_path, dump_json, eu_baseline,
+    eu_official_title, eu_ref_base, finish, load_reference_data, load_yaml_file, resolve_format,
+    standalone_main, utc_now_iso,
 )
 from evaluate_profile import truthy  # noqa: E402
 
@@ -202,7 +203,9 @@ def render_text(report: Dict[str, Any], fmt: str) -> str:
     meta = report["metadata"]
     doc.title("Control catalog validation")
     doc.fields([
-        ("Catalog", f"{meta['catalog_file']} version {meta['catalog_version']} (sha256 {str(meta['catalog_sha256'])[:12]})"),
+        ("Catalog", f"{meta['catalog_file']} version {meta['catalog_version'] or 'n/a'}, "
+                    f"updated {meta['catalog_last_updated'] or 'n/a'} (sha256 {str(meta['catalog_sha256'])[:12]})"),
+        ("EU AI Act baseline", str(meta["eu_ai_act_baseline"])),
         ("Reference data", f"{meta['eu_reference_file']}, {meta['nist_reference_file']}"),
         ("Mode", "strict (warnings are errors)" if report["strict"] else "default"),
         ("Generated", f"{meta['generated_at']} by {meta['tool']} {meta['tool_version']}"),
@@ -218,6 +221,7 @@ def render_text(report: Dict[str, Any], fmt: str) -> str:
     distribution = report["severity_distribution"]
     doc.subheading("Severity distribution")
     doc.table(["Severity", "Controls"], [[s, distribution.get(s, 0)] for s in SEVERITIES], align_right=(1,))
+    doc.disclaimer()
     return doc.render()
 
 
@@ -236,17 +240,24 @@ def generate(args: argparse.Namespace) -> Outcome:
     data, sha = load_yaml_file(path, "controls catalog")
     eu, nist, eu_path, nist_path = load_reference_data(path)
     result = validate_catalog(data, eu, nist, args.strict)
-    version = data.get("version") if isinstance(data, dict) else None
+    meta = data if isinstance(data, dict) else {}
+    version = meta.get("version")
+    last_updated = meta.get("last_updated")
     report = {
+        # The same provenance fields as every other report (catalog.build_metadata),
+        # plus the reference files the validator read.
         "metadata": {
             "tool": TOOL_NAME,
             "tool_version": __version__,
             "generated_at": utc_now_iso(),
+            "catalog_version": None if version is None else str(version),
+            "catalog_last_updated": None if last_updated is None else str(last_updated),
+            "eu_ai_act_baseline": eu_baseline(meta),
             "catalog_file": display_path(path),
             "catalog_sha256": sha,
-            "catalog_version": None if version is None else str(version),
             "eu_reference_file": display_path(eu_path),
             "nist_reference_file": display_path(nist_path),
+            "disclaimer": DISCLAIMER,
         },
     }
     report.update(result)

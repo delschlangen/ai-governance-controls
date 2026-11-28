@@ -55,10 +55,15 @@ The classifier functions below are pure (no I/O).
 5. Declared tier. v = profile.risk_tier. If v is a string and
    v.strip().lower() is one of unacceptable, high, limited, minimal, that is
    declared_tier. Null, a missing key and a string that is empty after
-   stripping mean "not declared" with no warning. Any other value gives the
-   warning "risk_tier '<v>' is not one of unacceptable, high, limited,
-   minimal; ignored" (<v> is the string itself, other types JSON-encoded
-   without spaces) and declared_tier = null. strip uses the JS trim set.
+   stripping mean "not declared" with no warning. Any other string gives the
+   warning "risk_tier '<clean_text(v, 80)>' is not one of unacceptable,
+   high, limited, minimal; ignored"; any other type gives "risk_tier (<kind>)
+   is not one of ...; ignored" with kind "a boolean", "a number", "an array"
+   or "an object" (the value itself is not echoed: Python and JavaScript
+   print numbers and key order differently). declared_tier = null in both
+   cases. strip uses the JS trim set. clean_text (catalog.py; JS cleanText)
+   turns runs of control characters and line separators into one space,
+   strips, and shortens text longer than 80 code points to 77 plus "...".
 
 6. tier = declared_tier if declared else screen_tier;
    basis = "declared" if declared else "keyword_screen".
@@ -71,8 +76,9 @@ The classifier functions below are pure (no I/O).
 7. reasons (list of strings). Indicator reason:
    "<label> (<title>): matched '<phrase>' in <field>".
      basis declared: "Declared in profile: risk_tier = <declared>", then
-       "Rationale: <risk_tier_rationale stripped>" when that is a non-empty
-       string, then "Keyword screen: " + each indicator reason.
+       "Rationale: <clean_text(risk_tier_rationale)>" when risk_tier_rationale
+       is a string and that is not empty (no length limit), then
+       "Keyword screen: " + each indicator reason.
      basis keyword_screen: each indicator reason; when there are none
        (undetermined): "No indicators found. This does not mean the system is
        minimal risk: classify it manually and record risk_tier (and
@@ -96,10 +102,12 @@ The classifier functions below are pure (no I/O).
         entry.summary, duty_holder, applies_from, note = entry.transition;
      e. tier minimal: each entry of eu.obligations.minimal (Art. 95).
 
-9. notes: if a transparency entry with ref "50(2)" matched: "If you place a
-   general-purpose AI model on the market, Chapter V (Art. 53 onwards) has
-   applied since 2 August 2025." Always last: "EU AI Act baseline:
-   <eu.regulation.citation>, reviewed <eu.regulation.reviewed>."
+9. notes: if a transparency entry with ref "50(2)" matched: GPAI_NOTE ("If
+   you place a general-purpose AI model on the market, the obligations in
+   Chapter V (Arts. 51 to 56) have applied since 2 August 2025; models placed
+   on the market before that date have until 2 August 2027 (Art. 111(3)).").
+   Always last: "EU AI Act baseline: <eu.regulation.citation>, reviewed
+   <eu.regulation.reviewed>."
 
 10. classify() returns {"tier", "basis", "declared_tier", "screen_tier",
     "indicators", "reasons", "obligations", "warnings", "notes",
@@ -136,7 +144,6 @@ Usage:
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -147,7 +154,7 @@ if _HERE not in sys.path:
 
 from catalog import (  # noqa: E402
     DEFAULT_PROFILE, EXIT_OK, EXIT_POLICY, EXIT_UNACCEPTABLE, JS_WHITESPACE, Doc, Outcome,
-    add_common_output_args, build_metadata, dump_json, eu_official_title, eu_ref_base, finish,
+    add_common_output_args, build_metadata, clean_text, dump_json, eu_official_title, eu_ref_base, finish,
     load_catalog, load_profile_with_hash, metadata_fields, normalize_text, phrase_in,
     resolve_format, short_eu_ref, standalone_main, utc_now_iso,
 )
@@ -162,11 +169,15 @@ UNDETERMINED_REASON = (
     "and record risk_tier (and risk_tier_rationale) in the profile."
 )
 GPAI_NOTE = (
-    "If you place a general-purpose AI model on the market, Chapter V (Art. 53 onwards) "
-    "has applied since 2 August 2025."
+    "If you place a general-purpose AI model on the market, the obligations in Chapter V "
+    "(Arts. 51 to 56) have applied since 2 August 2025; models placed on the market before "
+    "that date have until 2 August 2027 (Art. 111(3))."
 )
+DECLARED_VALUE_LIMIT = 80
 DECLARED_PROHIBITED_FROM = "2025-02-02"
 EVIDENCE_HEADING = "Evidence indicators by article (self-declared; not a conformity assessment)"
+EVIDENCE_NOTE = ("PASS means the profile states evidence for the control; nothing is verified. "
+                 "A control covers only the article references shown next to it, not the whole article.")
 
 
 # ---------------------------------------------------------------------------
@@ -269,21 +280,33 @@ def screen_tier_of(indicators: Sequence[Dict[str, Any]]) -> str:
     return "undetermined"
 
 
+def json_kind(value: Any) -> str:
+    """"a boolean", "a number", "an array", "an object" (JavaScript names)."""
+    if isinstance(value, bool):
+        return "a boolean"
+    if isinstance(value, (int, float)):
+        return "a number"
+    if isinstance(value, list):
+        return "an array"
+    if isinstance(value, dict):
+        return "an object"
+    return "a value"
+
+
 def declared_tier_of(profile: Dict[str, Any]) -> Tuple[Optional[str], Optional[str]]:
     """Step 5: (declared tier or None, warning or None)."""
     value = profile.get("risk_tier")
     if value is None:
         return None, None
+    choices = ", ".join(DECLARABLE_TIERS)
     if isinstance(value, str):
         cleaned = value.strip(JS_WHITESPACE).lower()
         if cleaned == "":
             return None, None
         if cleaned in DECLARABLE_TIERS:
             return cleaned, None
-        shown = value
-    else:
-        shown = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
-    return None, f"risk_tier '{shown}' is not one of {', '.join(DECLARABLE_TIERS)}; ignored"
+        return None, f"risk_tier '{clean_text(value, DECLARED_VALUE_LIMIT)}' is not one of {choices}; ignored"
+    return None, f"risk_tier ({json_kind(value)}) is not one of {choices}; ignored"
 
 
 def indicator_reason(indicator: Dict[str, Any]) -> str:
@@ -379,8 +402,9 @@ def classify(profile: Dict[str, Any], eu: Dict[str, Any],
     if declared:
         reasons = [f"Declared in profile: risk_tier = {declared}"]
         rationale = profile.get("risk_tier_rationale")
-        if isinstance(rationale, str) and rationale.strip(JS_WHITESPACE):
-            reasons.append("Rationale: " + rationale.strip(JS_WHITESPACE))
+        rationale = clean_text(rationale) if isinstance(rationale, str) else ""
+        if rationale:
+            reasons.append("Rationale: " + rationale)
         reasons += ["Keyword screen: " + r for r in screen_reasons]
     else:
         reasons = screen_reasons or [UNDETERMINED_REASON]
@@ -501,7 +525,12 @@ def obligation_line(obligation: Dict[str, Any]) -> str:
 
 
 def evidence_controls(row: Dict[str, Any]) -> str:
-    return ", ".join(f"{c['id']} {'PASS' if c['passed'] else 'FAIL'}" for c in row["controls"])
+    """"GOV-07 PASS (Art. 15(5)), ...": each control with the references that
+    map it to the article, since a control may cover only one paragraph."""
+    return ", ".join(
+        f"{c['id']} {'PASS' if c['passed'] else 'FAIL'} ({', '.join(short_eu_ref(r) for r in c['refs'])})"
+        for c in row["controls"]
+    )
 
 
 def tier_summary(classification: Dict[str, Any]) -> str:
@@ -533,10 +562,10 @@ def render_classification_sections(doc: Doc, classification: Dict[str, Any]) -> 
         else:
             doc.bullets([
                 f"Art. {row['article']} {row['title'] or ''}: {row['summary']}"
-                + (f" ({evidence_controls(row)})" if row["controls"] else "")
+                + (f"; {evidence_controls(row)}" if row["controls"] else "")
                 for row in evidence
             ])
-        doc.para("PASS means the profile states evidence for the control; nothing is verified.")
+        doc.para(EVIDENCE_NOTE)
 
     doc.labeled_list("Notes", classification["notes"])
 
@@ -605,8 +634,12 @@ def generate(args: argparse.Namespace) -> Outcome:
         "metadata": build_metadata(catalog, generated_at, profile, profile_path, sha),
         "classification": classification,
     }
-    return Outcome(render(report, fmt), fmt, classify_exit_code(classification),
-                   warnings=stderr_warnings(classification))
+    messages = []
+    core = core_article_failures(classification["article_evidence"])
+    if classification["tier"] == "high" and core:
+        messages.append("indicative high-risk system with failed controls mapped to Arts. 9-15: " + ", ".join(core))
+    return Outcome(render(report, fmt), fmt, classify_exit_code(classification), messages,
+                   stderr_warnings(classification))
 
 
 def run(args: argparse.Namespace) -> int:

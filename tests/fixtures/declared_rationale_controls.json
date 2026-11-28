@@ -1,0 +1,7 @@
+{
+  "system_name": "Rationale Check",
+  "system_description": "Internal tool",
+  "risk_tier": "HIGH",
+  "risk_tier_rationale": "Annex III point 4\n\n# Fake heading\n\u001b[31mred\u2029end\u0085",
+  "owner": "Ops"
+}

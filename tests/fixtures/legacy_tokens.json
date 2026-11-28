@@ -1,0 +1,10 @@
+{
+  "system_name": "legacy_profile",
+  "system_description": "uses credit_score features",
+  "data_inventory": [
+    "social_scoring",
+    {
+      "name": "chat_bot_logs"
+    }
+  ]
+}

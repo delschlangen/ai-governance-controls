@@ -7,7 +7,7 @@
     "catalog_last_updated": "2026-11-28",
     "eu_ai_act_baseline": "Regulation (EU) 2024/1689, as amended by Regulation (EU) 2026/1744, reviewed 2026-11-28",
     "catalog_file": "controls/controls.yaml",
-    "catalog_sha256": "63944e479291756ccd860ccad5f2c12e049e641f9594adfac0782ad5266d62f2",
+    "catalog_sha256": "18d7a0776c33eeb97e4ea3aa227aaf1a74fa91c2f8033caaab86db7dc4bf1ffc",
     "profile_file": "src/sample_system_profile.json",
     "profile_sha256": "a9e09fa83ad4b95b68336142272d8fdebf6266cf3d21e27214a419e002e4c6b9",
     "system_name": "Acme Risk Triage",
@@ -293,7 +293,7 @@
         "remediation": {
           "steps": [
             "Write an incident response playbook for AI failures, with roles, on-call responsibilities and an escalation path",
-            "Add a regulator-reporting step. For high-risk systems, Art. 73 requires a report to the market surveillance authority immediately once a causal link is established or reasonably likely, and in any event within 15 days of becoming aware; within 2 days for a widespread infringement or a serious disruption of critical infrastructure; within 10 days after a death",
+            "Add a regulator-reporting step. For high-risk systems, Art. 73 requires a report to the market surveillance authority immediately once a causal link is established or reasonably likely, and in any event within 15 days of becoming aware; within 2 days for a widespread infringement or a serious and irreversible disruption of critical infrastructure; within 10 days of becoming aware where a person has died",
             "Include model rollback, fallback and communication to affected users",
             "Test the playbook at least once a year, for example with a tabletop exercise"
           ],
@@ -699,7 +699,7 @@
         "remediation": {
           "steps": [
             "Decide which groups to evaluate, based on the system's context and the people it affects",
-            "If you need special-category personal data to detect bias, apply the safeguards in Art. 10(5) of the AI Act and the GDPR before you collect or use it",
+            "If you need special-category personal data to detect and correct bias, meet the conditions in Art. 4a of the AI Act (inserted by Regulation (EU) 2026/1744 in place of Art. 10(5)) and the GDPR before you collect or use it",
             "Measure performance separately for each group and compare disparities with thresholds set in advance",
             "Document mitigation steps and test again after changes"
           ],

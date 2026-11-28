@@ -11,24 +11,31 @@ authors:
 repository-code: "https://github.com/delschlangen/ai-governance-controls"
 url: "https://delschlangen.github.io/ai-governance-controls"
 abstract: >-
-  A practical toolkit for operationalizing AI governance frameworks
-  (NIST AI RMF, EU AI Act) into machine-readable, auditable control
-  catalogs with automated compliance evaluation. Includes 15 governance
-  controls mapped to regulatory requirements, severity-weighted scoring,
-  EU AI Act risk tier classification, and actionable remediation guidance.
+  An opinionated baseline of 15 AI governance controls written by the
+  author, cross-referenced to the EU AI Act (Regulation (EU) 2024/1689 as
+  amended by Regulation (EU) 2026/1744; binding law) and to the NIST AI
+  Risk Management Framework 1.0 (voluntary guidance that describes
+  outcomes, not requirements). A Python command-line tool and an
+  in-browser evaluator read a self-attested system profile and report
+  evidence coverage, severity-weighted coverage, blocking gaps, an
+  indicative EU AI Act risk tier taken from the declared tier and a
+  keyword screen, and remediation steps for each gap. Results reflect
+  what the profile states and nothing is verified. It is a
+  self-assessment aid: not legal advice, not an audit, and not a
+  conformity assessment under Regulation (EU) 2024/1689.
 keywords:
   - ai-governance
   - nist-ai-rmf
   - eu-ai-act
-  - compliance
+  - self-assessment
   - risk-management
   - machine-learning
   - responsible-ai
   - ai-ethics
   - model-governance
-  - regulatory-compliance
-  - audit
+  - governance-controls
+  - eu-ai-act-risk-tier
   - controls
 license: MIT
-version: "1.0.0"
-date-released: "2024-12-24"
+version: "1.1.0"
+date-released: "2026-11-28"

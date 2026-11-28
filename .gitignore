@@ -41,3 +41,7 @@ Thumbs.db
 *.log
 .env
 .env.local
+
+# Test and tool output
+.pytest_cache/
+system_profile_template.json

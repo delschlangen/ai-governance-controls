@@ -175,9 +175,9 @@ def field_guide(controls: List[Dict[str, Any]]) -> str:
     doc = Doc("table")
     doc.title("System profile field guide")
     doc.para("Generated from the control catalog. A control passes when the value at its key is evidence: "
-             "true, a non-empty string or list, or an object whose first flag among exists, enabled, "
-             "conducted, documented is exactly true (an object without those flags must not be empty). "
-             "The template's values all fail until you fill them in.")
+             "true, a non-empty string or list, any number (even 0), or an object whose first flag among "
+             "exists, enabled, conducted, documented is exactly true (an object without those flags must "
+             "not be empty). The template's values all fail until you fill them in.")
     doc.heading("Header fields")
     doc.table(["Key", "Meaning"], [[name, meaning] for name, meaning in PROFILE_HEADER_FIELDS])
     doc.heading("Controls")

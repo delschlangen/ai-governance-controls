@@ -1,0 +1,46 @@
+{
+  "system_name": "Strict flag probes",
+  "system_description": "Every evidence value here looks positive at a glance but must fail",
+  "owner": "   ",
+  "data_inventory": [],
+  "logging": {
+    "enabled": "true"
+  },
+  "change_control": {
+    "exists": "false"
+  },
+  "ir_playbook": {
+    "exists": []
+  },
+  "vendor_review": {
+    "exists": 1
+  },
+  "access_control": {
+    "exists": {}
+  },
+  "retention": {},
+  "monitoring": {
+    "enabled": null,
+    "alerts": [
+      "error_rate_spike"
+    ]
+  },
+  "transparency": {
+    "exists": false,
+    "user_informed_of_ai": true
+  },
+  "model_card": {
+    "exists": "yes"
+  },
+  "data_provenance": {
+    "documented": 0
+  },
+  "fairness_eval": {
+    "conducted": "no"
+  },
+  "human_oversight": {
+    "exists": false,
+    "enabled": true
+  },
+  "output_monitoring": " \t\n"
+}
